@@ -11,7 +11,7 @@ export const brand = {
   /** Where the name comes from, in one line. */
   story: 'South African slang for clean.',
   /** The promise, in a few words. */
-  tagline: 'See your food clearly.',
+  tagline: 'Your food, made clear.',
   /** One plain sentence: search results, link previews, the footer. */
   description: 'A nutrition app that shows you what is in your food, in plain language.',
   /** The live address. Moves to the new domain when it is registered. */

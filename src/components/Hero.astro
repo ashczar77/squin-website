@@ -1,0 +1,30 @@
+---
+import { content } from '../content';
+import PhoneFilm from './PhoneFilm.astro';
+import StoreBadges from './StoreBadges.astro';
+const h = content.hero;
+---
+<section class="hero" id="get">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow">{h.eyebrow}</p>
+      <h1 class="hero__title"><span>{h.title[0]}</span><span class="soft">{h.title[1]}</span></h1>
+      <p class="hero__lede">{h.lede}</p>
+      <div class="hero__actions">
+        <StoreBadges />
+      </div>
+    </div>
+    <div class="hero__stage">
+      <div class="hero__halo"></div>
+      <div class="hero__ring"></div>
+      <div class="hero__ring hero__ring--2"></div>
+      <p class="hero__tag hero__tag--a" data-film-tag><small>{h.tags.scan.label}</small>{h.tags.scan.text}</p>
+      <PhoneFilm />
+      <p class="hero__tag hero__tag--b" data-film-tag><small>{h.tags.coach.label}</small>{h.tags.coach.text}</p>
+    </div>
+  </div>
+</section>
+<script>
+  import { initFilm } from '../lib/film';
+  initFilm();
+</script>

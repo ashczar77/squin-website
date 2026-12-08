@@ -17,8 +17,9 @@ export const content = {
   ],
   cta: 'Get the app',
   hero: {
-    eyebrow: 'Nutrition, made clear',
-    title: ['See what', 'you eat.'],
+    eyebrow: 'Nutrition and kitchen coach',
+    /** The tagline is the headline, split into two lines at its comma. */
+    title: brand.tagline.split(/,\s*/).map((part, i, all) => (i < all.length - 1 ? `${part},` : part)),
     lede: `Snap a plate and ${n} shows you exactly what is on it, explained in plain language.`,
     secondary: 'See how it works',
     tags: {
@@ -47,6 +48,8 @@ export const content = {
     fullness: 88,
     fullnessNote: 'Keeps you full for about 4 hours',
     coach: 'Strong on protein. A handful of greens would round out the fibre.',
+    save: 'Save this plate',
+    saved: 'Saved',
   },
   footer: {
     links: [
