@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import { brand } from '../brand';
+import { content } from '../content';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = content.seo.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} — ${brand.name}` : content.seo.title;
+const site = Astro.site ?? new URL(brand.url);
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), site).href;
+const image = new URL('/media/mark.png', site).href;
+// Who makes the app, and what it is, for search engines.
+const company = { '@type': 'Organization', '@id': `${brand.company.url}/#organization`, name: brand.company.name, url: brand.company.url };
+const app = {
+  '@type': 'MobileApplication',
+  name: brand.name,
+  description: brand.description,
+  url: site.href,
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'iOS, Android',
+  author: { '@id': company['@id'] },
+  publisher: { '@id': company['@id'] },
+};
+const structured = JSON.stringify({ '@context': 'https://schema.org', '@graph': [company, app] }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#e2ede5" data-theme-color />
+    <link rel="icon" href="/media/mark.png" type="image/png" />
+    <script type="application/ld+json" is:inline set:html={structured} />
+    <script is:inline>
+      // The theme is set before the page paints: the visitor's choice on this device, else their system's.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('reduced-motion');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { initChrome } from '../lib/chrome';
+      initChrome();
+    </script>
+  </body>
+</html>

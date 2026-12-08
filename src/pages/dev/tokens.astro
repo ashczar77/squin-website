@@ -1,0 +1,45 @@
+---
+// Temporary review page for the design foundations. Hidden from search engines; removed before launch.
+import Base from '../../layouts/Base.astro';
+import { brand } from '../../brand';
+const swatches = [
+  ['--bg', 'Canvas'], ['--card', 'Card'], ['--wash', 'Soft wash'], ['--line-2', 'Border'],
+  ['--ink', 'Text'], ['--ink-2', 'Secondary text'], ['--accent', 'Accent'],
+  ['--protein', 'Protein'], ['--carbs', 'Carbs'], ['--fat', 'Fat'], ['--produce', 'Fibre / produce'],
+];
+---
+<Base title="Design foundations" noindex>
+  <section class="wrap tokens">
+    <p class="eyebrow">Chunk 1 · Foundations</p>
+    <h1 class="tk-h1">{brand.name}: colours and type</h1>
+    <div class="tk-grid">
+      {swatches.map(([v, label]) => (
+        <div class="tk-sw"><span style={`background: var(${v})`}></span><b>{label}</b><code>{v}</code></div>
+      ))}
+    </div>
+    <div class="tk-type">
+      <p class="tk-display">See what you eat.</p>
+      <p class="tk-h2">A section heading, 40px bold</p>
+      <p class="tk-body">Body text in Plus Jakarta Sans, the font the app uses. Short sentences, plain words, generous spacing.</p>
+      <p class="eyebrow">Small label · uppercase</p>
+    </div>
+    <div class="tk-row">
+      <a class="btn btn--primary" href="#">Primary button</a>
+      <a class="btn btn--ghost" href="#">Secondary button</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .tokens { display: grid; gap: 36px; padding-top: 40px; padding-bottom: 40px; }
+  .tk-h1 { margin: 0; font-size: 34px; letter-spacing: -0.03em; }
+  .tk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .tk-sw { display: grid; gap: 4px; font-size: 14px; }
+  .tk-sw span { height: 64px; border-radius: 14px; border: 1px solid var(--line); }
+  .tk-sw code { font-size: 12px; color: var(--ink-3); }
+  .tk-type { display: grid; gap: 14px; }
+  .tk-type p { margin: 0; }
+  .tk-display { font-size: clamp(2.6rem, 6vw, 4.8rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+  .tk-h2 { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .tk-body { max-width: 34em; color: var(--ink-2); font-size: 18px; }
+  .tk-row { display: flex; gap: 12px; flex-wrap: wrap; }
+</style>

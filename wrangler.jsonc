@@ -1,0 +1,13 @@
+// Cloudflare: the site is static files served straight from ./dist. Not deployed yet (the site still
+// runs on GitHub Pages); this is ready for the move.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "product-website",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": { "enabled": true }
+}

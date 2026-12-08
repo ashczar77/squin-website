@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readLink, passwordError, createAuth, endpoint} from './auth/core.mjs';
+import {readLink, passwordError, createAuth, endpoint} from './public/auth/core.mjs';
 const hash = 'a'.repeat(64);
 test('only supported actions and valid hashes are accepted', () => {
   assert.equal(readLink('?type=invite&token_hash='+hash), null);

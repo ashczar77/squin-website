@@ -1,0 +1,11 @@
+---
+/** The product's name as live text, so a rename needs no new artwork. */
+import { brand } from '../brand';
+import Leaf from './Leaf.astro';
+interface Props { href?: string; label?: boolean }
+const { href = '/' } = Astro.props;
+---
+<a class="wordmark" href={href} aria-label={`${brand.name} home`}>
+  <Leaf class="wordmark__icon" />
+  <span class="wordmark__name">{brand.name}<span class="wordmark__dot" aria-hidden="true"></span></span>
+</a>

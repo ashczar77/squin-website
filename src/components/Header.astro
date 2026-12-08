@@ -1,0 +1,17 @@
+---
+import { content } from '../content';
+import Wordmark from './Wordmark.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
+---
+<header class="header" data-header>
+  <div class="wrap header__inner">
+    <Wordmark />
+    <nav class="header__nav" aria-label="Main">
+      {content.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <div class="header__end">
+      <ThemeSwitch />
+      <a class="btn btn--primary" href="#get">{content.cta}</a>
+    </div>
+  </div>
+</header>
