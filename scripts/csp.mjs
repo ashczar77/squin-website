@@ -30,10 +30,11 @@ for (const page of pages) {
 
 const policy = [
   "default-src 'self'",
-  `script-src 'self' https://static.cloudflareinsights.com ${[...hashes].join(' ')}`,
+  // 'wasm-unsafe-eval': the 3D models' geometry decoder (WebAssembly).
+  `script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com ${[...hashes].join(' ')}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:",
   `connect-src 'self' https://cloudflareinsights.com ${SUPABASE}`,
   "object-src 'none'",
   "base-uri 'self'",

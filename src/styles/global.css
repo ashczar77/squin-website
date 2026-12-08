@@ -382,6 +382,7 @@ button {
 
 .hero {
   position: relative;
+  overflow-x: clip;
   padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 110px);
 }
 
@@ -467,6 +468,46 @@ button {
   .hero__stage {
     min-height: 0;
     padding: 12px 0;
+  }
+}
+
+/* The phone, turned slightly towards the text, as if held at an angle. */
+.hero__device {
+  position: relative;
+  z-index: 2;
+  transform: perspective(1600px) rotateY(-14deg) rotateX(5deg) rotateZ(1.5deg);
+  transform-origin: 50% 50%;
+}
+
+@media (max-width: 920px) {
+  .hero__device {
+    transform: perspective(1400px) rotateY(-8deg) rotateX(4deg) rotateZ(1deg);
+  }
+}
+
+/* The floating 3D ingredients: one layer over the phone's surroundings. It fades in once loaded. */
+.hero__ingredients {
+  position: absolute;
+  z-index: 3;
+  inset: -10% -20%;
+  width: 140%;
+  height: 120%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+}
+
+.hero__ingredients.is-ready {
+  opacity: 1;
+}
+
+/* On narrower screens there is no room beside the phone: the ingredients sit behind it and peek out. */
+@media (max-width: 920px) {
+  .hero__ingredients {
+    z-index: 1;
+    inset: -6% -8%;
+    width: 116%;
+    height: 112%;
   }
 }
 

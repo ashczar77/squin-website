@@ -5,7 +5,8 @@
  * on screen; with reduced motion it shows the finished result.
  */
 import { content } from '../content';
-import Plate from './Plate.astro';
+import { Picture } from 'astro:assets';
+import plate from '../assets/food/salmon-bowl.jpg';
 const f = content.film;
 ---
 <div class="phone" data-film>
@@ -13,15 +14,21 @@ const f = content.film;
     <div class="phone__status" aria-hidden="true">
       <span>9:41</span>
       <span class="phone__island"></span>
-      <span class="phone__icons"><i></i><i></i><i></i></span>
+      <span class="phone__icons">
+        <svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+        <svg viewBox="0 0 16 12" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M1.2 4.4a9.7 9.7 0 0 1 13.6 0" /><path d="M3.8 7.1a6 6 0 0 1 8.4 0" /></g><circle cx="8" cy="10.3" r="1.5" /></svg>
+        <svg class="phone__battery" viewBox="0 0 27 12" aria-hidden="true"><rect x="0.6" y="0.6" width="22.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4" /><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8" /><path d="M24.8 4.2c1 .3 1.6 1 1.6 1.8s-.6 1.5-1.6 1.8Z" opacity=".45" /></svg>
+      </span>
     </div>
 
     <!-- 1. The camera reads the plate. -->
     <div class="scene scene--scan" data-scene="scan">
-      <div class="scan__table"></div>
-      <div class="scan__plate"><Plate /></div>
-      <div class="scan__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="scan__line" data-scan-line></div>
+      <div class="scan__table" aria-hidden="true"><Picture src={plate} widths={[240]} sizes="240px" formats={['avif', 'webp']} alt="" /></div>
+      <div class="scan__stage">
+        <div class="scan__plate"><Picture src={plate} widths={[400, 700, 1000]} sizes="(min-width: 1100px) 300px, 80vw" formats={['avif', 'webp']} alt="A plate of grilled salmon, brown rice, broccoli and avocado" loading="eager" /></div>
+        <div class="scan__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="scan__line" data-scan-line></div>
+      </div>
       <div class="scan__flash" data-flash></div>
       <p class="scan__label"><span class="scan__dots"><i></i><i></i><i></i></span>{f.scanning}</p>
     </div>
@@ -29,7 +36,7 @@ const f = content.film;
     <!-- 2. The result, as the app shows it. -->
     <div class="scene scene--result" data-scene="result">
       <div class="res__head" data-head>
-        <div class="res__thumb"><Plate /></div>
+        <div class="res__thumb"><Picture src={plate} widths={[120, 240]} sizes="60px" formats={['avif', 'webp']} alt="" /></div>
         <div>
           <p class="res__kicker">Lunch · 12:40</p>
           <p class="res__title">{f.plate}</p>
@@ -138,15 +145,18 @@ const f = content.film;
 
   .phone__icons {
     display: flex;
-    gap: 1.2cqi;
+    align-items: center;
+    gap: 1.6cqi;
   }
 
-  .phone__icons i {
-    width: 3.6cqi;
-    height: 3.2cqi;
-    border-radius: 1cqi;
-    background: currentColor;
-    opacity: 0.85;
+  .phone__icons svg {
+    height: 3.3cqi;
+    width: auto;
+    fill: currentColor;
+  }
+
+  .phone__icons .phone__battery {
+    height: 3.6cqi;
   }
 
   .phone.is-scan .phone__status {
@@ -159,9 +169,9 @@ const f = content.film;
   }
 
   /* 1. Camera */
-  /* Without the script (or with reduced motion) the finished result shows; the camera only plays in the film. */
-  .phone:not(.is-playing) .scene--scan {
-    display: none;
+  /* The opening shows the scanner only. The result screen arrives with the scroll story (built separately). */
+  .scene--result {
+    visibility: hidden;
   }
 
   .scene--scan {
@@ -171,23 +181,43 @@ const f = content.film;
     background: #1e1b18;
   }
 
+  /* The same photo, blurred and dimmed, fills the screen behind it like a camera's view of the table. */
   .scan__table {
     position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(120% 80% at 50% 40%, #4a3c30 0%, #2a221c 60%, #15110e 100%);
+    inset: -10%;
+  }
+
+  /* Only the photo's top-left corner (plain wood), enlarged, so no plate glow shows behind. */
+  .scan__table :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+    transform: scale(3.2);
+    transform-origin: 0 0;
+    filter: blur(6px) brightness(0.62) saturate(1.1);
+  }
+
+  /* One centred square holds the photo, the focus corners and the scan line, so they always line up. */
+  .scan__stage {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 90cqi;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
   }
 
   .scan__plate {
-    position: relative;
-    width: 84cqi;
-    aspect-ratio: 1;
-    filter: drop-shadow(0 6cqi 8cqi rgba(0, 0, 0, 0.45));
+    position: absolute;
+    inset: -14%;
+    -webkit-mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
   }
 
   .scan__frame {
     position: absolute;
-    inset: 30% 6%;
+    inset: 0;
   }
 
   .scan__frame i {
@@ -204,9 +234,9 @@ const f = content.film;
 
   .scan__line {
     position: absolute;
-    left: 8%;
-    right: 8%;
-    top: 30%;
+    left: 3%;
+    right: 3%;
+    top: 4%;
     height: 14cqi;
     background: linear-gradient(to bottom, transparent, rgba(143, 217, 163, 0.35) 70%, #8fd9a3 100%);
     border-bottom: 0.6cqi solid #b8f0c6;
@@ -280,17 +310,21 @@ const f = content.film;
     display: grid;
     place-items: center;
     border-radius: 4.5cqi;
-    background: radial-gradient(circle at 50% 40%, #4a3c30, #241d18);
+    background: #3a2a1e;
     overflow: hidden;
   }
 
-  .res__thumb :global(svg) {
-    width: 88%;
-  }
-
-  .scan__plate :global(svg) {
+  .res__thumb :global(img) {
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    transform: scale(1.25);
+  }
+
+  .scan__plate :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .res__kicker {
