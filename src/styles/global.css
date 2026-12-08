@@ -183,9 +183,7 @@ button {
 }
 
 .header.is-solid {
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  background: var(--bg);
   border-bottom-color: var(--line);
 }
 
@@ -236,7 +234,7 @@ button {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 340px) {
   .header .btn--primary {
     display: none;
   }
