@@ -1,12 +1,14 @@
 ---
 /**
- * The hero film: one plate, from photo to advice, played by the app's own screens (rebuilt here in HTML,
- * so it is sharp, light and follows the site's theme). The script in src/lib/film.ts plays it while it is
- * on screen; with reduced motion it shows the finished result.
+ * The hero film: the camera reads a plate, then the app's full result screen opens and scrolls through
+ * energy, macros, each food, vitamins and minerals, fullness and the coach, ending on Save. Rebuilt in HTML
+ * so it is sharp, light and follows the site's theme. src/lib/film.ts plays it while it is on screen; with
+ * reduced motion the scanner simply rests.
  */
 import { content } from '../content';
 import { Picture } from 'astro:assets';
 import plate from '../assets/food/salmon-bowl.jpg';
+import ResultScreen from './ResultScreen.astro';
 const f = content.film;
 ---
 <div class="phone" data-film>
@@ -33,61 +35,11 @@ const f = content.film;
       <p class="scan__label"><span class="scan__dots"><i></i><i></i><i></i></span>{f.scanning}</p>
     </div>
 
-    <!-- 2. The result, as the app shows it. -->
+    <!-- 2. The result: a full-length app screen that scrolls, with a thumb showing each swipe. -->
     <div class="scene scene--result" data-scene="result">
-      <div class="res__head" data-head>
-        <div class="res__thumb"><Picture src={plate} widths={[120, 240]} sizes="60px" formats={['avif', 'webp']} alt="" /></div>
-        <div>
-          <p class="res__kicker">Lunch · 12:40</p>
-          <p class="res__title">{f.plate}</p>
-        </div>
-      </div>
-
-      <p class="res__label" data-chips-label>On this plate</p>
-      <div class="res__chips">
-        {f.foods.map((food) => <span class="chip" data-chip>{food}</span>)}
-      </div>
-
-      <div class="card res__kcal" data-kcal-card>
-        <div class="res__kcal-row">
-          <span class="res__kcal-num"><b data-kcal={f.kcal}>{f.kcal}</b> kcal</span>
-          <span class="pill">{f.share}</span>
-        </div>
-        <div class="bar"><span data-kcal-bar></span></div>
-      </div>
-
-      <div class="res__tubes" data-tubes>
-        {f.macros.map((m) => (
-          <div class={`tube tube--${m.key}`}>
-            <span class="tube__label">{m.label}</span>
-            <span class="tube__grams"><b data-grams={m.grams}>{m.grams}</b>g</span>
-            <span class="tube__glass"><span class="tube__fill" data-fill={m.fill} style={`transform: scaleY(${m.fill})`}><i></i></span></span>
-          </div>
-        ))}
-      </div>
-
-      <div class="card res__full" data-full-card>
-        <svg class="ring" viewBox="0 0 44 44" aria-hidden="true">
-          <circle cx="22" cy="22" r="18" class="ring__track" />
-          <circle cx="22" cy="22" r="18" class="ring__value" data-ring pathLength="100" style={`stroke-dashoffset: ${100 - f.fullness}`} />
-        </svg>
-        <span class="ring__num" data-full={f.fullness}>{f.fullness}</span>
-        <div>
-          <p class="res__full-title">Fullness</p>
-          <p class="res__full-note">{f.fullnessNote}</p>
-        </div>
-      </div>
-
-      <div class="coach" data-coach>
-        <span class="coach__badge"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0c.4 3 2.6 5.6 6 6-3.4.4-5.6 3-6 6-.4-3-2.6-5.6-6-6 3.4-.4 5.6-3 6-6Z" fill="currentColor" /></svg>Coach</span>
-        <p>{f.coach}</p>
-      </div>
-
-      <button class="save" type="button" tabindex="-1" aria-hidden="true" data-save>
-        <span class="save__label">{f.save}</span>
-        <span class="save__done" data-saved><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{f.saved}</span>
-      </button>
+      <div class="result__track" data-track><ResultScreen /></div>
     </div>
+    <span class="phone__touch" data-touch aria-hidden="true"></span>
   </div>
 </div>
 
@@ -159,8 +111,14 @@ const f = content.film;
     height: 3.6cqi;
   }
 
+  /* Over the scrolling result the status bar is solid, so content never runs under the clock. */
+  .phone__status {
+    background: var(--bg);
+  }
+
   .phone.is-scan .phone__status {
     color: #fff;
+    background: transparent;
   }
 
   .scene {
@@ -169,11 +127,6 @@ const f = content.film;
   }
 
   /* 1. Camera */
-  /* The opening shows the scanner only. The result screen arrives with the scroll story (built separately). */
-  .scene--result {
-    visibility: hidden;
-  }
-
   .scene--scan {
     z-index: 3;
     display: grid;
@@ -213,6 +166,12 @@ const f = content.film;
     inset: -14%;
     -webkit-mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
     mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
+  }
+
+  .scan__plate :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .scan__frame {
@@ -287,344 +246,33 @@ const f = content.film;
     50% { opacity: 1; transform: translateY(-0.8cqi); }
   }
 
-  /* 2. Result */
+  /* 2. Result: the track holds the tall screen and moves up as the phone "scrolls". */
   .scene--result {
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 3.2cqi;
-    padding: 18cqi 5.5cqi 6cqi;
+    overflow: hidden;
     background: var(--bg);
+    visibility: hidden;
   }
 
-  .res__head {
-    display: flex;
-    align-items: center;
-    gap: 3.4cqi;
+  .result__track {
+    will-change: transform;
   }
 
-  .res__thumb {
-    flex: none;
-    width: 17cqi;
-    height: 17cqi;
-    display: grid;
-    place-items: center;
-    border-radius: 4.5cqi;
-    background: #3a2a1e;
-    overflow: hidden;
-  }
-
-  .res__thumb :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.25);
-  }
-
-  .scan__plate :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .res__kicker {
-    margin: 0;
-    font-size: 3.3cqi;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .res__title {
-    margin: 0.4cqi 0 0;
-    font-size: 6.2cqi;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-
-  .res__label {
-    margin: 0.6cqi 0 -1cqi;
-    font-size: 3.4cqi;
-    font-weight: 700;
-    color: var(--ink-2);
-  }
-
-  .res__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.6cqi;
-  }
-
-  .chip {
-    padding: 1.4cqi 3cqi;
-    border-radius: 99px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    font-size: 3.4cqi;
-    font-weight: 650;
-    white-space: nowrap;
-  }
-
-  .card {
-    border-radius: 5cqi;
-    background: var(--card);
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  }
-
-  .res__kcal {
-    display: grid;
-    gap: 2.4cqi;
-    padding: 3.6cqi 4cqi;
-  }
-
-  .res__kcal-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2cqi;
-  }
-
-  .res__kcal-num {
-    font-size: 4cqi;
-    font-weight: 650;
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-
-  .res__kcal-num b {
-    font-size: 8.6cqi;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pill {
-    padding: 1cqi 2.4cqi;
-    border-radius: 99px;
-    background: var(--wash);
-    font-size: 2.9cqi;
-    font-weight: 700;
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-
-  .bar {
-    height: 2cqi;
-    border-radius: 99px;
-    background: var(--wash);
-    overflow: hidden;
-  }
-
-  .bar span {
-    display: block;
-    width: 29%;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--accent);
-    transform-origin: left;
-  }
-
-  .res__tubes {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2.6cqi;
-  }
-
-  .tube {
-    display: grid;
-    justify-items: center;
-    gap: 0.6cqi;
-  }
-
-  .tube__label {
-    font-size: 2.8cqi;
-    font-weight: 750;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-  }
-
-  .tube__grams {
-    font-size: 3.2cqi;
-    font-weight: 750;
-    color: var(--c);
-  }
-
-  .tube__glass {
-    position: relative;
-    width: 15cqi;
-    height: 30cqi;
-    margin-top: 0.8cqi;
-    border-radius: 8cqi;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.15) 40%, rgba(255, 255, 255, 0.4));
-    border: 1px solid var(--line-2);
-    overflow: hidden;
-  }
-
-  :global([data-theme='dark']) .tube__glass {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0.07));
-  }
-
-  .tube__fill {
+  /* A thumb on the glass: shows each swipe and tap. */
+  .phone__touch {
     position: absolute;
-    inset: auto 0 0;
-    height: 100%;
-    background: color-mix(in srgb, var(--c) 70%, transparent);
-    transform-origin: bottom;
-  }
-
-  /* The liquid's surface (its scale is undone so it stays a thin oval). */
-  .tube__fill i {
-    position: absolute;
-    left: -10%;
-    right: -10%;
-    top: -1.6cqi;
-    height: 3.2cqi;
+    z-index: 6;
+    left: 50%;
+    top: 0;
+    width: 13cqi;
+    height: 13cqi;
+    margin-left: -6.5cqi;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--c) 45%, white);
-    opacity: 0.8;
-  }
-
-  .tube--protein { --c: var(--protein); }
-  .tube--carbs { --c: var(--carbs); }
-  .tube--fat { --c: var(--fat); }
-  .tube--produce { --c: var(--produce); }
-
-  .res__full {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 3.4cqi;
-    padding: 3cqi 4cqi;
-  }
-
-  .ring {
-    flex: none;
-    width: 14cqi;
-    height: 14cqi;
-    transform: rotate(-90deg);
-  }
-
-  .ring__track {
-    fill: none;
-    stroke: var(--wash);
-    stroke-width: 4.5;
-  }
-
-  .ring__value {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 4.5;
-    stroke-linecap: round;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 12;
-  }
-
-  .ring__num {
-    position: absolute;
-    left: 4cqi;
-    width: 14cqi;
-    text-align: center;
-    font-size: 4.2cqi;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .res__full-title {
-    margin: 0;
-    font-size: 4cqi;
-    font-weight: 800;
-  }
-
-  .res__full-note {
-    margin: 0.3cqi 0 0;
-    font-size: 3.3cqi;
-    color: var(--ink-2);
-    line-height: 1.3;
-  }
-
-  .coach {
-    display: grid;
-    justify-items: start;
-    align-content: start;
-    gap: 1.6cqi;
-    position: relative;
-    z-index: 4;
-    padding: 4cqi 4.4cqi;
-    border-radius: 5.5cqi;
-    background: var(--ink);
-    color: var(--bg);
-    box-shadow: 0 6cqi 14cqi -4cqi rgba(0, 0, 0, 0.45);
-  }
-
-  .coach__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 1.2cqi;
-    line-height: 1.2;
-    margin: 0 !important;
-    margin-bottom: 1.4cqi;
-    padding: 0.8cqi 2.6cqi;
-    border-radius: 99px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 3cqi;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-  }
-
-  .save {
-    position: relative;
-    display: grid;
-    place-items: center;
-    height: 12cqi;
-    border: 0;
-    border-radius: 99px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 4cqi;
-    font-weight: 800;
+    /* A fingertip on the glass, in the theme's colours: a soft core with a bright ring. */
+    background: radial-gradient(circle, var(--touch-core) 0 52%, transparent 54%);
+    box-shadow: 0 0 0 1.5px var(--touch-ring), 0 0 0 5px color-mix(in srgb, var(--touch-ring) 25%, transparent);
+    opacity: 0;
     pointer-events: none;
   }
 
-  .save > span {
-    grid-area: 1 / 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 1.6cqi;
-  }
-
-  .save__done {
-    opacity: 0;
-  }
-
-  .save__done svg {
-    width: 4.4cqi;
-    height: 4.4cqi;
-  }
-
-  /* Without the script the button shows as saved. */
-  .phone:not(.is-playing) .save__label {
-    opacity: 0;
-  }
-
-  .phone:not(.is-playing) .save__done {
-    opacity: 1;
-  }
-
-  .coach__badge svg {
-    width: 2.6cqi;
-    height: 2.6cqi;
-  }
-
-  .coach p {
-    margin: 0;
-    font-size: 3.8cqi;
-    font-weight: 600;
-    line-height: 1.35;
-  }
 </style>

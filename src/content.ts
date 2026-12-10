@@ -51,6 +51,47 @@ export const content = {
     save: 'Save this plate',
     saved: 'Saved',
   },
+  /** The detailed result screen the scroll story travels through (estimates for this plate). */
+  result: {
+    when: 'Lunch · 12:40',
+    title: 'Salmon rice bowl',
+    source: 'From a photo',
+    kcal: 650,
+    dayShare: '30% of your day',
+    day: { before: 830, goal: 2150 },
+    /** In the app's order: protein, fat, carbs, then calories. */
+    macros: [
+      { key: 'protein', label: 'Protein', value: 40, unit: 'g', note: '24% of energy', fill: 0.72 },
+      { key: 'fat', label: 'Fat', value: 30, unit: 'g', note: '41% of energy', fill: 0.6 },
+      { key: 'carbs', label: 'Carbs', value: 57, unit: 'g', note: '35% of energy', fill: 0.52 },
+      { key: 'produce', label: 'Calories', value: 650, unit: 'kcal', note: '30% of your day', fill: 0.3 },
+    ],
+    foods: [
+      { name: 'Grilled salmon', portion: '140 g', kcal: 290, p: 31, c: 0, f: 17, tone: 'protein' },
+      { name: 'Brown rice', portion: '1 cup', kcal: 216, p: 5, c: 45, f: 2, tone: 'carbs' },
+      { name: 'Avocado', portion: '½ fruit', kcal: 114, p: 1, c: 6, f: 11, tone: 'fat' },
+      { name: 'Broccoli', portion: '1 cup', kcal: 31, p: 3, c: 6, f: 0, tone: 'produce' },
+      { name: 'Lemon', portion: '1 wedge', kcal: 2, p: 0, c: 1, f: 0, tone: 'neutral' },
+    ],
+    micros: [
+      { name: 'Fibre', amount: '10 g', pct: 36, from: 'Brown rice, avocado' },
+      { name: 'Vitamin B12', amount: '4.3 µg', pct: 180, from: 'Salmon' },
+      { name: 'Selenium', amount: '50 µg', pct: 90, from: 'Salmon' },
+      { name: 'Vitamin D', amount: '14 µg', pct: 70, from: 'Salmon' },
+      { name: 'Vitamin C', amount: '63 mg', pct: 70, from: 'Broccoli' },
+      { name: 'Folate', amount: '170 µg', pct: 43, from: 'Broccoli, avocado' },
+      { name: 'Magnesium', amount: '163 mg', pct: 39, from: 'Brown rice' },
+      { name: 'Potassium', amount: '1.2 g', pct: 26, from: 'Avocado, salmon' },
+      { name: 'Iron', amount: '2.5 mg', pct: 14, from: 'Brown rice' },
+    ],
+    omega3: 'Omega-3 · 2.5 g, well above the daily guide',
+    fullness: 88,
+    fullnessNote: 'Keeps you full for about 4 hours',
+    fullnessWhy: 'Protein and fibre slow digestion, so energy releases gently.',
+    coach: 'Strong on protein and omega-3. A handful of leafy greens tonight would round out your iron.',
+    save: 'Save this plate',
+    saved: 'Saved',
+  },
   footer: {
     links: [
       { label: 'Privacy', href: '/privacy/' },

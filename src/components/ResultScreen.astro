@@ -1,0 +1,632 @@
+---
+/**
+ * The plate result, as a full-length app screen (taller than the phone: it scrolls). Sized in units of its
+ * container's width, so the same screen works inside the phone and laid out flat for review.
+ */
+import { Picture } from 'astro:assets';
+import plate from '../assets/food/salmon-bowl.jpg';
+import { content } from '../content';
+const r = content.result;
+const after = r.day.before + r.kcal;
+const pct = (n: number) => `${Math.round((n / r.day.goal) * 100)}%`;
+---
+<div class="rs" data-result>
+<div class="rs__in">
+  <!-- Meal -->
+  <figure class="rs__photo">
+    <Picture src={plate} widths={[400, 800]} sizes="(min-width: 1100px) 300px, 80vw" formats={['avif', 'webp']} alt="" />
+  </figure>
+  <header class="rs__head">
+    <p class="rs__kicker">{r.when}</p>
+    <h3 class="rs__title">{r.title}</h3>
+    <p class="rs__source"><span class="rs__dot"></span>{r.source}</p>
+  </header>
+
+  <!-- Energy -->
+  <section class="rs__card rs__energy" data-rs="energy">
+    <div class="rs__row">
+      <p class="rs__big"><b data-count={r.kcal}>{r.kcal}</b> kcal</p>
+      <span class="rs__pill">{r.dayShare}</span>
+    </div>
+    <div class="rs__day" aria-hidden="true">
+      <span class="rs__day-before" style={`width: ${pct(r.day.before)}`}></span>
+      <span class="rs__day-plate" data-grow style={`width: ${pct(r.kcal)}`}></span>
+    </div>
+    <p class="rs__small">After this plate: <b>{after.toLocaleString('en')}</b> of {r.day.goal.toLocaleString('en')} kcal today</p>
+  </section>
+
+  <!-- Macros -->
+  <section class="rs__section" data-rs="macros">
+    <h4 class="rs__label">Macros</h4>
+    <div class="rs__tubes" data-pop>
+      {r.macros.map((m) => (
+        <div class={`rs__tube rs__tube--${m.key}`}>
+          <b class="rs__tube-value"><span data-count={m.value}>{m.value}</span><small>{m.unit}</small></b>
+          <span class="rs__glass">
+            <span class="rs__fill" data-fill={m.fill} style={`transform: scaleY(${m.fill})`}><i></i><em></em><em></em><em></em></span>
+            <span class="rs__ticks"></span>
+            <span class="rs__shine"></span>
+          </span>
+          <span class="rs__tube-name">{m.label}</span>
+          <span class="rs__tube-note">{m.note}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Each food -->
+  <section class="rs__section" data-rs="foods">
+    <h4 class="rs__label">On this plate</h4>
+    <ul class="rs__card rs__foods">
+      {r.foods.map((food) => (
+        <li class={`rs__food rs__food--${food.tone}`} data-row>
+          <span class="rs__food-swatch" data-swatch></span>
+          <span class="rs__food-name">{food.name}<small>{food.portion}</small></span>
+          <span class="rs__food-kcal"><span data-count={food.kcal}>{food.kcal}</span><small>kcal</small></span>
+          <span class="rs__food-macros"><i>P {food.p}</i><i>C {food.c}</i><i>F {food.f}</i></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Micronutrients -->
+  <section class="rs__section" data-rs="micros">
+    <h4 class="rs__label">Vitamins and minerals <span>% of your day</span></h4>
+    <ul class="rs__card rs__micros">
+      {r.micros.map((m) => (
+        <li class="rs__micro">
+          <span class="rs__micro-name">{m.name}<small>{m.amount} · {m.from}</small></span>
+          <span class="rs__micro-pct"><span data-count={m.pct}>{m.pct}</span>%</span>
+          <span class="rs__micro-bar"><span data-grow style={`width: ${Math.min(m.pct, 100)}%`}></span></span>
+        </li>
+      ))}
+      <li class="rs__omega">{r.omega3}</li>
+    </ul>
+  </section>
+
+  <!-- Fullness -->
+  <section class="rs__card rs__full" data-rs="fullness">
+    <svg class="rs__ring" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="18" class="rs__ring-track" />
+      <circle cx="22" cy="22" r="18" class="rs__ring-value" data-ring={r.fullness} pathLength="100" style={`stroke-dashoffset: ${100 - r.fullness}`} />
+    </svg>
+    <span class="rs__ring-num" data-count={r.fullness}>{r.fullness}</span>
+    <div>
+      <p class="rs__full-title">Fullness · {r.fullnessNote}</p>
+      <p class="rs__small">{r.fullnessWhy}</p>
+    </div>
+  </section>
+
+  <!-- Coach -->
+  <section class="rs__coach" data-rs="coach">
+    <span class="rs__coach-badge"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0c.4 3 2.6 5.6 6 6-3.4.4-5.6 3-6 6-.4-3-2.6-5.6-6-6 3.4-.4 5.6-3 6-6Z" fill="currentColor" /></svg>Coach</span>
+    <p>{r.coach}</p>
+  </section>
+
+  <div class="rs__save" data-rs="save"><span class="rs__save-label">{r.save}</span><span class="rs__save-done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{r.saved}</span></div>
+</div>
+</div>
+
+<style>
+  /* The screen measures itself; everything inside is sized from its width. */
+  .rs {
+    container-type: inline-size;
+  }
+
+  .rs__in {
+    display: grid;
+    gap: 5cqi;
+    padding: 16cqi 5.5cqi 10cqi;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 4.1cqi;
+    line-height: 1.35;
+  }
+
+  .rs * {
+    margin: 0;
+  }
+
+  .rs__photo {
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    border-radius: 6cqi;
+    overflow: hidden;
+  }
+
+  .rs__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.35);
+  }
+
+  .rs__head {
+    display: grid;
+    gap: 1cqi;
+    margin-top: -1cqi;
+  }
+
+  .rs__kicker {
+    font-size: 3.2cqi;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .rs__title {
+    font-size: 7.4cqi;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .rs__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6cqi;
+    font-size: 3.3cqi;
+    color: var(--ink-2);
+  }
+
+  .rs__dot {
+    width: 1.8cqi;
+    height: 1.8cqi;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .rs__card {
+    border-radius: 5cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .rs__section {
+    display: grid;
+    gap: 2.4cqi;
+  }
+
+  .rs__label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 3.4cqi;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .rs__label span {
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-3);
+  }
+
+  .rs__small {
+    font-size: 3.3cqi;
+    color: var(--ink-2);
+  }
+
+  /* Energy */
+  .rs__energy {
+    display: grid;
+    gap: 3cqi;
+    padding: 4.5cqi;
+  }
+
+  .rs__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2cqi;
+  }
+
+  .rs__big {
+    font-size: 4.2cqi;
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+
+  .rs__big b {
+    font-size: 11cqi;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .rs__pill {
+    padding: 1.2cqi 2.8cqi;
+    border-radius: 99px;
+    background: var(--wash);
+    font-size: 3.1cqi;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .rs__day {
+    display: flex;
+    height: 2.6cqi;
+    border-radius: 99px;
+    background: var(--wash);
+    overflow: hidden;
+  }
+
+  .rs__day-before {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .rs__day-plate {
+    background: var(--accent);
+  }
+
+  /* Macros */
+  /* Macros: four tall glass cylinders, the screen's centrepiece. */
+  .rs__tubes {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3.4cqi;
+    padding: 5cqi 4cqi 4.5cqi;
+    border-radius: 6cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .rs__tube {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 1.2cqi;
+    text-align: center;
+  }
+
+  .rs__tube-value {
+    font-size: 7.4cqi;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--c);
+  }
+
+  .rs__tube-value small {
+    font-size: 3.6cqi;
+    margin-left: 0.4cqi;
+    letter-spacing: 0;
+  }
+
+  .rs__tube-name {
+    margin-top: 1.4cqi;
+    font-size: 3.5cqi;
+    font-weight: 800;
+  }
+
+  .rs__tube-note {
+    font-size: 2.8cqi;
+    color: var(--ink-3);
+    line-height: 1.25;
+  }
+
+  .rs__glass {
+    position: relative;
+    width: 17.5cqi;
+    height: 58cqi;
+    margin-top: 1.6cqi;
+    border-radius: 9cqi;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.2) 38%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.55));
+    border: 1px solid var(--line-2);
+    box-shadow: inset 0 -2cqi 4cqi rgba(0, 0, 0, 0.05), 0 2cqi 5cqi -2cqi rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .rs__glass {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0.01) 60%, rgba(255, 255, 255, 0.1));
+    box-shadow: inset 0 -2cqi 4cqi rgba(0, 0, 0, 0.3), 0 2cqi 6cqi -2cqi rgba(0, 0, 0, 0.6);
+  }
+
+  /* The liquid: deeper at the bottom, a bright surface, a few rising bubbles. */
+  .rs__fill {
+    position: absolute;
+    inset: auto 0 0;
+    height: 100%;
+    background: linear-gradient(to top, color-mix(in srgb, var(--c) 92%, black), color-mix(in srgb, var(--c) 78%, white 6%));
+    transform-origin: bottom;
+  }
+
+  .rs__fill i {
+    position: absolute;
+    left: -12%;
+    right: -12%;
+    top: -2cqi;
+    height: 4cqi;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 40%, white);
+  }
+
+  .rs__fill em {
+    position: absolute;
+    bottom: 8%;
+    width: 1.6cqi;
+    height: 1.6cqi;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    animation: bubble 3.2s infinite ease-in;
+  }
+
+  .rs__fill em:nth-of-type(1) { left: 28%; animation-delay: 0s; }
+  .rs__fill em:nth-of-type(2) { left: 58%; width: 1.1cqi; height: 1.1cqi; animation-delay: 1.1s; }
+  .rs__fill em:nth-of-type(3) { left: 42%; width: 0.9cqi; height: 0.9cqi; animation-delay: 2.2s; }
+
+  @keyframes bubble {
+    0% { transform: translateY(0); opacity: 0; }
+    15% { opacity: 1; }
+    90% { opacity: 0.9; }
+    100% { transform: translateY(-40cqi); opacity: 0; }
+  }
+
+  .rs__ticks {
+    position: absolute;
+    right: 2.2cqi;
+    top: 18%;
+    bottom: 14%;
+    width: 2.2cqi;
+    background: repeating-linear-gradient(to bottom, var(--line-2) 0 1px, transparent 1px 25%);
+    opacity: 0.9;
+  }
+
+  .rs__shine {
+    position: absolute;
+    left: 18%;
+    top: 7%;
+    bottom: 7%;
+    width: 2cqi;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.15));
+    opacity: 0.7;
+  }
+
+  .rs__tube--protein { --c: var(--protein); }
+  .rs__tube--carbs { --c: var(--carbs); }
+  .rs__tube--fat { --c: var(--fat); }
+  .rs__tube--produce { --c: var(--produce); }
+
+  /* Foods */
+  .rs__foods {
+    display: grid;
+    padding: 1cqi 4cqi;
+    list-style: none;
+  }
+
+  .rs__food {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'sw name kcal' 'sw macros macros';
+    column-gap: 3cqi;
+    row-gap: 1cqi;
+    align-items: center;
+    padding: 3cqi 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rs__food:last-child {
+    border-bottom: 0;
+  }
+
+  .rs__food-swatch {
+    grid-area: sw;
+    transform-origin: top;
+    align-self: start;
+    width: 2.6cqi;
+    height: 9cqi;
+    border-radius: 99px;
+    background: var(--c, var(--ink-3));
+  }
+
+  .rs__food--protein { --c: var(--protein); }
+  .rs__food--carbs { --c: var(--carbs); }
+  .rs__food--fat { --c: var(--fat); }
+  .rs__food--produce { --c: var(--produce); }
+
+  .rs__food-name {
+    grid-area: name;
+    display: grid;
+    font-weight: 750;
+  }
+
+  .rs__food-name small,
+  .rs__micro-name small {
+    font-size: 3cqi;
+    font-weight: 550;
+    color: var(--ink-3);
+  }
+
+  .rs__food-kcal {
+    grid-area: kcal;
+    font-weight: 800;
+    font-size: 4.4cqi;
+  }
+
+  .rs__food-kcal small {
+    margin-left: 0.8cqi;
+    font-size: 2.8cqi;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .rs__food-macros {
+    grid-area: macros;
+    display: flex;
+    gap: 1.6cqi;
+  }
+
+  .rs__food-macros i {
+    padding: 0.6cqi 2cqi;
+    border-radius: 99px;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    font-size: 2.9cqi;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  /* Micronutrients */
+  .rs__micros {
+    display: grid;
+    gap: 3.4cqi;
+    padding: 4.2cqi 4.2cqi;
+    list-style: none;
+  }
+
+  .rs__micro {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 1.4cqi;
+    align-items: baseline;
+  }
+
+  .rs__micro-name {
+    display: grid;
+    font-weight: 750;
+  }
+
+  .rs__micro-pct {
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .rs__micro-bar {
+    grid-column: 1 / -1;
+    height: 1.8cqi;
+    border-radius: 99px;
+    background: var(--wash);
+    overflow: hidden;
+  }
+
+  .rs__micro-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+
+  .rs__omega {
+    padding-top: 3cqi;
+    border-top: 1px solid var(--line);
+    font-size: 3.4cqi;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  /* Fullness */
+  .rs__full {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 3.6cqi;
+    padding: 4cqi;
+  }
+
+  .rs__ring {
+    flex: none;
+    width: 16cqi;
+    height: 16cqi;
+    transform: rotate(-90deg);
+  }
+
+  .rs__ring-track {
+    fill: none;
+    stroke: var(--wash);
+    stroke-width: 4.5;
+  }
+
+  .rs__ring-value {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+  }
+
+  .rs__ring-num {
+    position: absolute;
+    left: 4cqi;
+    width: 16cqi;
+    text-align: center;
+    font-size: 4.8cqi;
+    font-weight: 800;
+  }
+
+  .rs__full-title {
+    font-weight: 800;
+  }
+
+  /* Coach */
+  .rs__coach {
+    display: grid;
+    justify-items: start;
+    gap: 2cqi;
+    padding: 4.4cqi;
+    border-radius: 5.5cqi;
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .rs__coach-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.2cqi;
+    padding: 0.8cqi 2.6cqi;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 3cqi;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .rs__coach-badge svg {
+    width: 2.6cqi;
+    height: 2.6cqi;
+  }
+
+  .rs__coach p {
+    font-size: 3.9cqi;
+    font-weight: 600;
+  }
+
+  /* Save */
+  .rs__save {
+    display: grid;
+    place-items: center;
+    position: relative;
+    height: 13cqi;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+  }
+  .rs__save > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6cqi;
+  }
+
+  .rs__save-done {
+    opacity: 0;
+  }
+
+  .rs__save-done svg {
+    width: 4.4cqi;
+    height: 4.4cqi;
+  }
+
+  .rs__day-plate,
+  .rs__micro-bar span {
+    transform-origin: left;
+  }
+</style>
