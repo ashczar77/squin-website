@@ -9,6 +9,10 @@ import ResultScreen from '../../components/ResultScreen.astro';
     <div class="rev__screen"><ResultScreen /></div>
   </section>
 </Base>
+<script>
+  import { initCylinders } from '../../lib/glass';
+  initCylinders();
+</script>
 <style>
   .rev { display: grid; justify-items: center; gap: 24px; padding-top: 32px; padding-bottom: 48px; }
   .rev__screen { width: 375px; border-radius: 44px; overflow: hidden; border: 10px solid #1a1d1b; box-shadow: var(--shadow); }

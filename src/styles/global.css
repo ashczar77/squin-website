@@ -8,11 +8,12 @@
   --bg-2: #d8e6dc;
   --card: #ffffff;
   --card-2: #f4f8f5;
-  --line: rgba(20, 38, 28, 0.1);
-  --line-2: rgba(20, 38, 28, 0.18);
-  --ink: #13211a;
-  --ink-2: #4a5d52;
-  --ink-3: #7a8c81;
+  --line: #d4e3d8;
+  --line-2: #c7d5ce;
+  --ink: #14241b;
+  --ink-2: #556a5d;
+  --ink-3: #7e9386;
+  --elevated: #ffffff;
   --accent: #6e8f66;
   --accent-ink: #ffffff;
   --wash: #d2e6d8;
@@ -41,11 +42,12 @@
   --bg-2: #171918;
   --card: #1f2120;
   --card-2: #191b1a;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: #333634;
-  --ink: #eef3ef;
-  --ink-2: #b4c0b8;
-  --ink-3: #7e8a83;
+  --line: #333634;
+  --line-2: #3d413e;
+  --ink: #f2f5f3;
+  --ink-2: #b7bdb9;
+  --ink-3: #7f8782;
+  --elevated: #282b29;
   --accent: #8fd9a3;
   --accent-ink: #0e1411;
   --wash: #1e2b23;
@@ -527,16 +529,23 @@ button {
   pointer-events: none;
 }
 
+.pop-ghost {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+/* The result screen's reset (.rs * { margin: 0 }), carried with a lifted card so nothing inside re-flows. */
+:where(.pop-holder *) {
+  margin: 0;
+}
+
 .pop-holder {
   position: absolute;
   left: 0;
   top: 0;
   container-type: inline-size;
+  transform-style: preserve-3d;
   will-change: transform;
-}
-
-.pop-holder > * {
-  box-shadow: 0 40px 80px -30px rgba(10, 20, 14, 0.55), 0 16px 32px -16px rgba(10, 20, 14, 0.35);
 }
 
 /* Floating labels beside the phone, following the film. */

@@ -7,7 +7,7 @@
  */
 import { content } from '../content';
 import { Picture } from 'astro:assets';
-import plate from '../assets/food/salmon-bowl.jpg';
+import table from '../assets/food/scan-table.jpg';
 import ResultScreen from './ResultScreen.astro';
 const f = content.film;
 ---
@@ -25,9 +25,10 @@ const f = content.film;
 
     <!-- 1. The camera reads the plate. -->
     <div class="scene scene--scan" data-scene="scan">
-      <div class="scan__table" aria-hidden="true"><Picture src={plate} widths={[240]} sizes="240px" formats={['avif', 'webp']} alt="" /></div>
+      <!-- The camera's whole view: the plate on a walnut table (the photo, with its own wood carried to the edges). -->
+      <div class="scan__table"><Picture src={table} widths={[400, 700, 1000]} sizes="(min-width: 1100px) 340px, 90vw" formats={['avif', 'webp']} alt="A plate of grilled salmon, brown rice, broccoli and avocado on a wooden table" loading="eager" /></div>
+      <div class="scan__vignette" aria-hidden="true"></div>
       <div class="scan__stage">
-        <div class="scan__plate"><Picture src={plate} widths={[400, 700, 1000]} sizes="(min-width: 1100px) 300px, 80vw" formats={['avif', 'webp']} alt="A plate of grilled salmon, brown rice, broccoli and avocado" loading="eager" /></div>
         <div class="scan__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="scan__line" data-scan-line></div>
       </div>
@@ -134,24 +135,33 @@ const f = content.film;
     background: #1e1b18;
   }
 
-  /* The same photo, blurred and dimmed, fills the screen behind it like a camera's view of the table. */
+  /* The camera view. The image is the photo (1024 px square) with 570 px of wood added above and 620 below,
+     2214 px tall in all. It is sized so the photo matches the scan square (90cqi plus 14% each side = 115.2cqi)
+     and placed so the photo's centre sits on the square's centre (47% down). */
   .scan__table {
     position: absolute;
-    inset: -10%;
+    left: 50%;
+    top: calc(47% - 115.2cqi * 1082 / 1024);
+    width: 115.2cqi;
+    transform: translateX(-50%);
   }
 
-  /* Only the photo's top-left corner (plain wood), enlarged, so no plate glow shows behind. */
   .scan__table :global(img) {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 0 0;
-    transform: scale(3.2);
-    transform-origin: 0 0;
-    filter: blur(6px) brightness(0.62) saturate(1.1);
+    height: auto;
   }
 
-  /* One centred square holds the photo, the focus corners and the scan line, so they always line up. */
+  /* A camera's soft fall-off at the edges, darker under the status bar and the label. */
+  .scan__vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 70% at 50% 47%, transparent 55%, rgba(12, 8, 5, 0.45) 100%),
+      linear-gradient(to bottom, rgba(12, 8, 5, 0.35), transparent 14%, transparent 80%, rgba(12, 8, 5, 0.3));
+  }
+
+  /* One centred square holds the focus corners and the scan line, lined up with the plate. */
   .scan__stage {
     position: absolute;
     left: 50%;
@@ -159,19 +169,6 @@ const f = content.film;
     width: 90cqi;
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
-  }
-
-  .scan__plate {
-    position: absolute;
-    inset: -14%;
-    -webkit-mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
-  }
-
-  .scan__plate :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   .scan__frame {

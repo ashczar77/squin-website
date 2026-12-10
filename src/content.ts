@@ -73,15 +73,14 @@ export const content = {
       { name: 'Broccoli', portion: '1 cup', kcal: 31, p: 3, c: 6, f: 0, tone: 'produce' },
       { name: 'Lemon', portion: '1 wedge', kcal: 2, p: 0, c: 1, f: 0, tone: 'neutral' },
     ],
+    /** How many the app tracks; the drop-down shows the most telling few for this plate. */
+    microsTracked: 12,
     micros: [
-      { name: 'Fibre', amount: '10 g', pct: 36, from: 'Brown rice, avocado' },
       { name: 'Vitamin B12', amount: '4.3 µg', pct: 180, from: 'Salmon' },
-      { name: 'Selenium', amount: '50 µg', pct: 90, from: 'Salmon' },
       { name: 'Vitamin D', amount: '14 µg', pct: 70, from: 'Salmon' },
       { name: 'Vitamin C', amount: '63 mg', pct: 70, from: 'Broccoli' },
       { name: 'Folate', amount: '170 µg', pct: 43, from: 'Broccoli, avocado' },
-      { name: 'Magnesium', amount: '163 mg', pct: 39, from: 'Brown rice' },
-      { name: 'Potassium', amount: '1.2 g', pct: 26, from: 'Avocado, salmon' },
+      { name: 'Fibre', amount: '10 g', pct: 36, from: 'Brown rice, avocado' },
       { name: 'Iron', amount: '2.5 mg', pct: 14, from: 'Brown rice' },
     ],
     omega3: 'Omega-3 · 2.5 g, well above the daily guide',
