@@ -236,6 +236,107 @@ export const content = {
       moved: 'Moved {n} stocked items into Kitchen inventory.',
     },
   },
+  /**
+   * Chapter: Every day. The free everyday tools, in one film that plays by itself while on screen: food search,
+   * the barcode scanner (being built for iOS and Android; confirm both have shipped before launch), and the day
+   * they add up to. Screens follow the app (plate_blueprint_screen.dart, barcode_lookup_sheet.dart, today_screen.dart).
+   * Nutrition: plain 2% Greek yogurt about 73 kcal per 100 g (USDA); a typical 40 g oat and honey bar.
+   */
+  everyday: {
+    title: ['Every day,', 'designed and', 'deliberate.'],
+    beats: [
+      {
+        lines: ['Search any food, and its calories and macros appear as you type.', 'Scan a barcode, and its full nutrition label appears.', 'Each meal adds to one clear view of your day.'],
+      },
+    ],
+    search: {
+      title: 'Search & Build Plate',
+      hint: 'Search waffles, chicken, eggs...',
+      query: 'greek yog',
+      searching: 'Searching verified nutrition databases...',
+      tip: 'Tap a match to add with verified macros',
+      results: [
+        { name: 'Greek yogurt, plain 2%', meta: '170 g · 124 kcal', source: 'Verified' },
+        { name: 'Greek yogurt, honey', meta: '150 g · 165 kcal', source: 'Branded' },
+        { name: 'Greek yogurt, nonfat', meta: '170 g · 100 kcal', source: 'USDA' },
+        { name: 'Greek yogurt, vanilla', meta: '150 g · 140 kcal', source: 'Branded' },
+        { name: 'Greek yogurt, strawberry', meta: '150 g · 150 kcal', source: 'Branded' },
+      ],
+      /** Each match's macros, as the app lists them (same order as `results`). */
+      resultMacros: [
+        { p: 17, c: 7, f: 3 },
+        { p: 12, c: 21, f: 4 },
+        { p: 17, c: 6, f: 0 },
+        { p: 12, c: 16, f: 3 },
+        { p: 11, c: 20, f: 3 },
+      ],
+      /** Before a search: the foods logged lately (the app's Recent source), as the screen opens. */
+      recentTitle: 'Recent',
+      recent: [
+        { name: 'Eggs, large', meta: '2 eggs · 143 kcal', p: 13, c: 1, f: 10 },
+        { name: 'Rolled oats', meta: '40 g · 150 kcal', p: 5, c: 27, f: 3 },
+        { name: 'Chicken breast, grilled', meta: '150 g · 248 kcal', p: 47, c: 0, f: 5 },
+        { name: 'Banana', meta: '1 medium · 105 kcal', p: 1, c: 27, f: 0 },
+        { name: 'Almonds', meta: '28 g · 164 kcal', p: 6, c: 6, f: 14 },
+      ],
+      plate: 'Plate',
+      /** The yogurt as added, then scaled up to the portion eaten. */
+      item: { name: 'Greek yogurt, plain 2%', from: { g: 170, kcal: 124, p: 17, c: 7, f: 3 }, to: { g: 200, kcal: 146, p: 20, c: 8, f: 4 } },
+      scan: 'Scan barcode',
+      save: 'Save this plate',
+    },
+    barcode: {
+      title: 'Scan Product Barcode',
+      subtitle: 'Packaged food lookup. Does not use a plate scan.',
+      snap: 'Snap Package Barcode',
+      hit: { name: 'Oat & honey granola bar', serving: '1 bar (40 g)', kcal: 180, p: 4, c: 27, f: 7 },
+      /**
+       * The bar's Nutrition Facts panel (US FDA format), for the lifted-out label. A typical 40 g oat and honey bar;
+       * % Daily Value from the FDA reference amounts (fat 78 g, saturated fat 20 g, sodium 2,300 mg, carbohydrate
+       * 275 g, fibre 28 g, added sugars 50 g).
+       */
+      facts: {
+        title: 'Nutrition Facts',
+        servings: '1 serving per container',
+        serving: ['Serving size', '1 bar (40g)'],
+        calories: 180,
+        rows: [
+          { label: 'Total Fat', amount: '7g', dv: '9%', bold: true },
+          { label: 'Saturated Fat', amount: '1.5g', dv: '8%' },
+          { label: 'Sodium', amount: '95mg', dv: '4%', bold: true },
+          { label: 'Total Carbohydrate', amount: '27g', dv: '10%', bold: true },
+          { label: 'Dietary Fiber', amount: '3g', dv: '11%' },
+          { label: 'Total Sugars', amount: '11g', dv: '' },
+          { label: 'Includes 9g Added Sugars', amount: '', dv: '18%', indent: 2 },
+          { label: 'Protein', amount: '4g', dv: '', bold: true },
+        ],
+      },
+      add: 'Add to Plate',
+    },
+    today: {
+      title: 'Today',
+      date: 'Monday, 14 December',
+      nutrition: 'Daily Nutrition',
+      target: 2150,
+      /** The day's targets for each macro, in grams. */
+      macros: [
+        { key: 'p', label: 'Protein', target: 140 },
+        { key: 'c', label: 'Carbs', target: 220 },
+        { key: 'f', label: 'Fat', target: 70 },
+      ],
+      mealsTitle: "Today's Meals",
+      /**
+       * The day so far (breakfast and lunch, logged earlier), and the plate just saved (the yogurt and the bar), which
+       * joins it as the afternoon snack: yogurt 146 kcal (P 20, C 8, F 4) + bar 180 kcal (P 4, C 27, F 7).
+       */
+      meals: [
+        { key: 'breakfast', period: 'Breakfast', name: 'Shakshuka with feta', time: '7:40', kcal: 472, p: 26, c: 20, f: 32 },
+        { key: 'lunch', period: 'Lunch', name: 'Greek chicken rice bowl', time: '12:55', kcal: 562, p: 42, c: 58, f: 18 },
+        { key: 'snack', period: 'Snack', name: 'Greek yogurt and granola bar', time: '16:10', kcal: 326, p: 24, c: 35, f: 11, saved: true },
+      ],
+      addPlate: 'Add Plate',
+    },
+  },
   stores: {
     note: 'Coming soon',
     ios: { small: 'Download on the', big: 'App Store' },

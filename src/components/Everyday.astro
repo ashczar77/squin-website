@@ -1,0 +1,1268 @@
+---
+/**
+ * Chapter: Every day. A loop chapter (it plays by itself while on screen, like the hero; src/lib/everyday.ts):
+ * 1. food search: "greek yog" is typed, the matches arrive with their macros, the first is tapped and its portion
+ *    stepped up (the numbers scale); the yogurt lifts out of the phone beside it, with its numbers;
+ * 2. the barcode scanner: the bar is snapped, its match appears; the bar lifts out with its nutrition label;
+ * 3. Today: both fly back into the day's meals (with lunch), and the day's totals fill.
+ * The phone's screens follow the app's own, at a size that reads on the page. Without motion it shows the day.
+ */
+import { Picture } from 'astro:assets';
+import { content } from '../content';
+import Chapter from './Chapter.astro';
+import Phone from './Phone.astro';
+import yogurt from '../assets/everyday/yogurt.png';
+import bar from '../assets/everyday/bar.png';
+import lunch from '../assets/week/tue.jpg';
+import breakfast from '../assets/week/thu.jpg';
+
+const e = content.everyday;
+const s = e.search;
+const b = e.barcode;
+const d = e.today;
+const art: Record<string, ImageMetadata> = { breakfast, lunch };
+const f = b.facts;
+const total = (k: 'kcal' | 'p' | 'c' | 'f') => d.meals.reduce((n, m) => n + m[k], 0);
+const ring = 2 * Math.PI * 42;
+const icon = {
+  back: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  barcode: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5v9M4.5 3.5v9M7 3.5v9M8.5 3.5v9M11 3.5v9M13.5 3.5v9" stroke="currentColor" stroke-width="1.3"/></svg>',
+  plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  minus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+const macroKeys = [
+  { k: 'p', label: 'Protein' },
+  { k: 'c', label: 'Carbs' },
+  { k: 'f', label: 'Fat' },
+] as const;
+---
+<Chapter id="every-day" title={e.title} beats={e.beats} loop data-everyday>
+  <!-- What lifts out of the phone: each food with its numbers. -->
+  <div class="ed-fly" aria-hidden="true">
+    <div class="ed-item ed-item--yogurt" data-ed-item="yogurt">
+      <Picture src={yogurt} widths={[300, 500]} sizes="(min-width: 900px) 220px, 40vw" formats={['avif', 'webp']} alt="" />
+      <span class="ed-tag">
+        <b>{s.item.name}</b>
+        <span>{s.item.to.g} g · {s.item.to.kcal} kcal</span>
+        <span class="ed-chips"><i class="p">P {s.item.to.p} g</i><i class="c">C {s.item.to.c} g</i><i class="f">F {s.item.to.f} g</i></span>
+      </span>
+    </div>
+    <div class="ed-item ed-item--bar" data-ed-item="bar">
+      <Picture src={bar} widths={[300, 500]} sizes="(min-width: 900px) 240px, 44vw" formats={['avif', 'webp']} alt="" />
+      <!-- The bar's own Nutrition Facts panel, as printed on a pack. -->
+      <span class="ed-tag ed-facts">
+        <b class="ed-facts__title">{f.title}</b>
+        <span class="ed-facts__line">{f.servings}</span>
+        <span class="ed-facts__serving"><b>{f.serving[0]}</b><b>{f.serving[1]}</b></span>
+        <span class="ed-facts__small">Amount per serving</span>
+        <span class="ed-facts__cal"><b>Calories</b><b>{f.calories}</b></span>
+        <span class="ed-facts__dv">% Daily Value*</span>
+        {f.rows.map((r) => (
+          <span class:list={['ed-facts__row', { 'is-sub': !r.bold && !r.indent, 'is-sub2': r.indent }]}>
+            <span>{r.bold ? <b>{r.label}</b> : r.label} {r.amount}</span>
+            <b>{r.dv}</b>
+          </span>
+        ))}
+      </span>
+    </div>
+
+    <!-- The day, lifted out once the saved plate has joined it. -->
+    <div class="ed-item ed-item--day" data-ed-item="day">
+      <span class="ed-daycard">
+        <span class="ed-daycard__title">{d.nutrition}</span>
+        <span class="ed-daycard__main">
+          <span class="ed-ring ed-ring--card">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" class="ed-ring__bg" />
+              <circle cx="50" cy="50" r="42" class="ed-ring__fg" style={`stroke-dasharray: ${(total('kcal') / d.target) * ring} ${ring}`} />
+            </svg>
+            <span class="ed-ring__text"><b>{total('kcal').toLocaleString('en-GB')}</b><span>of {d.target.toLocaleString('en-GB')} kcal</span></span>
+          </span>
+          <span class="ed-daycard__macros">
+            {d.macros.map((m) => (
+              <span class={`ed-dm ed-dm--${m.key}`}>
+                <span class="ed-dm__label">{m.label}</span>
+                <b>{total(m.key as 'p' | 'c' | 'f')}<small> / {m.target} g</small></b>
+                <span class="ed-bar"><i style={`--to: ${total(m.key as 'p' | 'c' | 'f') / m.target}`}></i></span>
+              </span>
+            ))}
+          </span>
+        </span>
+      </span>
+    </div>
+  </div>
+
+  <div class="ch-phone" data-phone-wrap>
+    <Phone class="ch-phone__device" data-ed-phone>
+      <!-- 1. Search & Build Plate. -->
+      <div class="tk ed-screen ed-search" data-ed="search">
+        <p class="ed-head"><Fragment set:html={icon.back} />{s.title}</p>
+        <div class="ed-field" data-ed-field>
+          <Fragment set:html={icon.search} />
+          <span class="ed-field__text"><span data-ed-typed data-text={s.query}></span><i class="ed-caret" data-ed-caret></i><span class="ed-field__hint" data-ed-hint>{s.hint}</span></span>
+        </div>
+        <span class="ed-scan-btn" data-ed-scan><Fragment set:html={icon.barcode} />{s.scan}</span>
+
+        <!-- The body holds the matches, then (once one is tapped) the plate, in the same place. -->
+        <div class="ed-body">
+          <div class="ed-layer ed-recent" data-ed-recent>
+            <p class="ed-status ed-status--static">{s.recentTitle}</p>
+            {s.recent.map((r) => (
+              <div class="ed-result">
+                <span class="ed-result__top"><b>{r.name}</b><span class="ed-source ed-source--quiet">{s.recentTitle}</span></span>
+                <span class="ed-result__meta">{r.meta}</span>
+                <span class="ed-chips ed-chips--sm"><i class="p">P {r.p} g</i><i class="c">C {r.c} g</i><i class="f">F {r.f} g</i></span>
+              </div>
+            ))}
+          </div>
+
+          <div class="ed-layer ed-matches" data-ed-matches>
+            <p class="ed-status"><span data-ed-searching>{s.searching}</span><span data-ed-tip>{s.tip}</span></p>
+            {s.results.map((r, i) => (
+              <div class="ed-result" data-ed-result={i}>
+                <span class="ed-result__top"><b>{r.name}</b><span class="ed-source">{r.source}</span></span>
+                <span class="ed-result__meta">{r.meta}</span>
+                <span class="ed-chips ed-chips--sm"><i class="p">P {s.resultMacros[i].p} g</i><i class="c">C {s.resultMacros[i].c} g</i><i class="f">F {s.resultMacros[i].f} g</i></span>
+              </div>
+            ))}
+          </div>
+
+          <div class="ed-layer ed-plate" data-ed-plate data-from={JSON.stringify(s.item.from)} data-to={JSON.stringify(s.item.to)}>
+            <p class="ed-section">{s.plate}</p>
+            <div class="ed-plate__card">
+              <span class="ed-plate__art" data-ed-plate-art><Picture src={yogurt} widths={[240, 400]} sizes="180px" formats={['avif', 'webp']} alt="" /></span>
+              <span class="ed-plate__name"><b>{s.item.name}</b><span class="ed-source">{s.results[0].source}</span></span>
+              <span class="ed-plate__portion">
+                <span>Portion</span>
+                <span class="ed-stepper"><Fragment set:html={icon.minus} /><b><span data-ed-g>{s.item.from.g}</span> g</b><span class="ed-stepper__plus" data-ed-plus><Fragment set:html={icon.plus} /></span></span>
+              </span>
+              <span class="ed-plate__kcal"><b data-ed-kcal>{s.item.from.kcal}</b> kcal</span>
+              <span class="ed-macro-rows">
+                {macroKeys.map(({ k, label }) => (
+                  <span class={`ed-macro ed-macro--${k}`}>
+                    <span>{label}</span>
+                    <span class="ed-bar"><i data-ed-plate-fill={k} style={`--to: ${s.item.from[k] / 25}`}></i></span>
+                    <b><span data-ed-plate-n={k}>{s.item.from[k]}</span> g</b>
+                  </span>
+                ))}
+              </span>
+            </div>
+            <!-- The bar, once it has been scanned and added. -->
+            <div class="ed-plate__more" data-ed-plate-bar>
+              <div class="ed-plate__row">
+                <span class="ed-plate__thumb"><Picture src={bar} widths={[160]} sizes="60px" formats={['avif', 'webp']} alt="" /></span>
+                <span class="ed-plate__rowtext"><b>{b.hit.name}</b><span>{b.hit.serving} · {b.hit.kcal} kcal</span></span>
+                <span class="ed-source">Branded</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="tk__btn ed-cta" data-ed-save>{s.save}</span>
+      </div>
+
+      <!-- 2. The barcode scanner, risen over the search; it grows as the match appears. -->
+      <div class="tk ed-barcode" data-ed="barcode">
+        <div class="ed-sheet">
+          <span class="ed-sheet__handle" aria-hidden="true"></span>
+          <p class="ed-sheet__title">{b.title}</p>
+          <p class="ed-sheet__sub">{b.subtitle}</p>
+          <div class="ed-view" data-ed-view>
+            <span class="ed-view__bar" data-ed-view-bar><Picture src={bar} widths={[300, 500]} sizes="260px" formats={['avif', 'webp']} alt="" /></span>
+            <i class="ed-view__corners" aria-hidden="true"></i>
+            <i class="ed-view__line" data-ed-line></i>
+            <span class="ed-shutter" data-ed-snap aria-label={b.snap}><i></i></span>
+            <i class="ed-view__flash" data-ed-flash></i>
+          </div>
+          <div class="ed-reveal" data-ed-reveal>
+            <div class="ed-hit">
+              <span class="ed-hit__text"><b>{b.hit.name}</b><span>{b.hit.serving}</span></span>
+              <span class="ed-hit__kcal"><b>{b.hit.kcal}</b> kcal</span>
+              <span class="ed-chips"><i class="p">P {b.hit.p} g</i><i class="c">C {b.hit.c} g</i><i class="f">F {b.hit.f} g</i></span>
+            </div>
+            <span class="tk__btn ed-cta" data-ed-add>{b.add}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Today: the day's totals, and its meals. -->
+      <div class="tk ed-screen ed-today" data-ed="today">
+        <div class="ed-today__head">
+          <p class="ed-today__title">{d.title}</p>
+          <p class="ed-today__date">{d.date}</p>
+        </div>
+        <div class="ed-day">
+          <p class="ed-section">{d.nutrition}</p>
+          <span class="ed-ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" class="ed-ring__bg" />
+              <circle cx="50" cy="50" r="42" class="ed-ring__fg" data-ed-ring data-circ={ring} style={`stroke-dasharray: ${(total('kcal') / d.target) * ring} ${ring}`} />
+            </svg>
+            <span class="ed-ring__text"><b data-ed-total="kcal" data-goal={d.target}>{total('kcal')}</b><span>of {d.target.toLocaleString('en-GB')} kcal</span></span>
+          </span>
+          <span class="ed-day__macros">
+            {d.macros.map((m) => (
+              <span class={`ed-dm ed-dm--${m.key}`}>
+                <span class="ed-dm__label">{m.label}</span>
+                <b><span data-ed-total={m.key} data-goal={m.target}>{total(m.key as 'p' | 'c' | 'f')}</span><small> / {m.target} g</small></b>
+                <span class="ed-bar"><i data-ed-fill={m.key} style={`--to: ${total(m.key as 'p' | 'c' | 'f') / m.target}`}></i></span>
+              </span>
+            ))}
+          </span>
+        </div>
+        <p class="ed-section">{d.mealsTitle}</p>
+        <div class="ed-meals">
+          {d.meals.map((m, i) => (
+            <div class="ed-meal" data-ed-meal={i} data-saved={m.saved ? '' : undefined} data-nutrition={JSON.stringify({ kcal: m.kcal, p: m.p, c: m.c, f: m.f })}>
+              {m.saved ? (
+                <span class="ed-meal__art ed-meal__art--pair" data-ed-art={m.key}>
+                  <Picture src={yogurt} widths={[160]} sizes="60px" formats={['avif', 'webp']} alt="" />
+                  <Picture src={bar} widths={[160]} sizes="60px" formats={['avif', 'webp']} alt="" />
+                </span>
+              ) : (
+                <span class="ed-meal__art is-photo" data-ed-art={m.key}>
+                  <Picture src={art[m.key]} widths={[160]} sizes="60px" formats={['avif', 'webp']} alt="" />
+                </span>
+              )}
+              <span class="ed-meal__text">
+                <span class="ed-meal__period">{m.period} · {m.time}</span>
+                <b>{m.name}</b>
+              </span>
+              <span class="ed-meal__kcal"><b>{m.kcal}</b> kcal</span>
+            </div>
+          ))}
+        </div>
+        <span class="tk__btn ed-cta ed-add-plate">{d.addPlate}</span>
+      </div>
+
+      <span class="tk__touch ed-touch" data-ed-touch aria-hidden="true"></span>
+    </Phone>
+  </div>
+</Chapter>
+
+<style>
+  /* The phone stands in full view throughout (this chapter's film is not scrolled). */
+  :global([data-everyday] .chapter__stage) {
+    --k: 1;
+  }
+
+  /* ---------- What lifts out of the phone ---------- */
+  .ed-fly {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .ed-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28cqh;
+    opacity: 0;
+    will-change: transform;
+  }
+
+  .ed-item--bar {
+    width: 32cqh;
+  }
+
+  .ed-item :global(picture),
+  .ed-item :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ed-item :global(img) {
+    filter: drop-shadow(0 24px 22px rgba(20, 30, 22, 0.32)) drop-shadow(0 6px 8px rgba(20, 30, 22, 0.2));
+  }
+
+  /* The numbers that come with it: the same card as Tonight's facts. */
+  .ed-tag {
+    position: absolute;
+    left: 50%;
+    top: 94%;
+    display: grid;
+    gap: 3px;
+    min-width: max-content;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 36px -20px rgba(20, 36, 27, 0.55);
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink-2);
+    transform: translateX(-50%);
+  }
+
+  .ed-tag > b {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .ed-tag .ed-chips {
+    margin-top: 6px;
+  }
+
+  /* The macros, as coloured chips (the app's protein, carbs and fat colours). */
+  .ed-chips {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ed-chips i {
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .ed-chips .p { color: var(--protein); background: color-mix(in srgb, var(--protein) 14%, transparent); }
+  .ed-chips .c { color: var(--carbs); background: color-mix(in srgb, var(--carbs) 14%, transparent); }
+  .ed-chips .f { color: var(--fat); background: color-mix(in srgb, var(--fat) 14%, transparent); }
+
+  /* The bar's own Nutrition Facts panel: black on white, as printed on every pack, in either theme. */
+  .ed-facts {
+    gap: 0;
+    width: 200px;
+    min-width: 0;
+    padding: 4px 7px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #000;
+    background: #fff;
+    color: #000;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.25;
+    box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.5);
+  }
+
+  .ed-facts b {
+    font-weight: 800;
+    color: #000;
+  }
+
+  .ed-facts__title {
+    font-size: 24.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  .ed-facts__line {
+    padding: 2px 0 1px;
+    border-bottom: 1px solid #000;
+  }
+
+  .ed-facts__serving {
+    display: flex;
+    justify-content: space-between;
+    padding: 1px 0 3px;
+    border-bottom: 7px solid #000;
+    font-size: 11px;
+  }
+
+  .ed-facts__small {
+    padding-top: 2px;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .ed-facts__cal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 2px;
+    border-bottom: 4px solid #000;
+  }
+
+  .ed-facts__cal b {
+    font-size: 18.5px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .ed-facts__cal b + b {
+    font-size: 23px;
+  }
+
+  .ed-facts__dv {
+    padding: 2px 0;
+    border-bottom: 1px solid #000;
+    text-align: right;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .ed-facts__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 0;
+    border-bottom: 1px solid #000;
+  }
+
+  .ed-facts__row.is-sub {
+    padding-left: 12px;
+  }
+
+  .ed-facts__row.is-sub2 {
+    padding-left: 24px;
+  }
+
+  .ed-facts__row:last-child {
+    border-bottom: 7px solid #000;
+  }
+
+  /* The day, lifted out once the plate has joined it: the same summary as the app's, large. */
+  .ed-item--day {
+    width: 264px;
+  }
+
+  .ed-daycard {
+    display: grid;
+    gap: 11px;
+    padding: 14px 16px 16px;
+    border-radius: 18px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 36px -22px rgba(20, 36, 27, 0.45);
+  }
+
+  .ed-daycard__title {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .ed-daycard__main {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Sized for the page, not the phone (the phone's own sizes are in its screen widths). */
+  .ed-daycard .ed-ring {
+    width: 100px;
+  }
+
+  .ed-daycard .ed-ring__text {
+    font-size: 9.5px;
+  }
+
+  .ed-daycard .ed-ring__text b {
+    font-size: 22px;
+  }
+
+  .ed-daycard .ed-dm {
+    gap: 4px;
+  }
+
+  .ed-daycard__macros {
+    display: grid;
+    gap: 7px;
+  }
+
+  .ed-daycard .ed-dm__label {
+    font-size: 10px;
+  }
+
+  .ed-daycard .ed-dm b {
+    font-size: 12.5px;
+  }
+
+  .ed-daycard .ed-dm small {
+    font-size: 9.5px;
+  }
+
+  .ed-daycard .ed-bar {
+    height: 5px;
+  }
+
+  /* ---------- The phone's screens ----------
+     One rhythm for every screen: 5.5cqi side margins, 3.4cqi between parts, type large enough to read on the page. */
+  .ed-screen {
+    gap: 3.4cqi;
+    padding: 16cqi 5.5cqi 7cqi;
+  }
+
+  .ed-barcode,
+  .ed-today {
+    visibility: hidden;
+  }
+
+  .ed-touch {
+    z-index: 8;
+  }
+
+  .ed-head {
+    display: flex;
+    align-items: center;
+    gap: 2cqi;
+    font-size: 5.6cqi;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .ed-head :global(svg) {
+    width: 5.4cqi;
+    height: 5.4cqi;
+    color: var(--ink-3);
+  }
+
+  .ed-section {
+    font-size: 3.9cqi;
+    font-weight: 800;
+  }
+
+  .ed-field {
+    display: flex;
+    align-items: center;
+    gap: 2.6cqi;
+    padding: 3.8cqi 4.6cqi;
+    border-radius: 99px;
+    background: var(--card);
+    border: 1.5px solid var(--line-2);
+    font-size: 4.2cqi;
+  }
+
+  .ed-field > :global(svg) {
+    flex: none;
+    width: 5cqi;
+    height: 5cqi;
+    color: var(--ink-3);
+  }
+
+  .ed-field__text {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ed-field__hint {
+    position: absolute;
+    left: 0;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .ed-caret {
+    width: 1.5px;
+    height: 5cqi;
+    margin-left: 1px;
+    background: var(--accent);
+    opacity: 0;
+  }
+
+  .ed-scan-btn {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 1.6cqi;
+    padding: 2.2cqi 3.8cqi;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--carbs) 14%, transparent);
+    color: var(--carbs);
+    font-size: 3.4cqi;
+    font-weight: 800;
+  }
+
+  .ed-scan-btn :global(svg) {
+    width: 4.4cqi;
+    height: 4.4cqi;
+  }
+
+  /* The matches and the plate share one place, which fills the screen between the field and the button. */
+  /* Lists longer than the screen run on under its lower edge, as a real list does, softly faded there so no card
+     meets the button below. */
+  .ed-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ed-recent,
+  .ed-matches {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 9cqi), transparent);
+  }
+
+  .ed-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.8cqi;
+  }
+
+  .ed-status {
+    position: relative;
+    flex: none;
+    height: 4.6cqi;
+    font-size: 3.2cqi;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .ed-status--static {
+    height: auto;
+  }
+
+  .ed-status > span {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .ed-result {
+    display: grid;
+    gap: 1.4cqi;
+    padding: 3.6cqi 4cqi;
+    border-radius: 4.6cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .ed-result__top,
+  .ed-plate__name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2cqi;
+  }
+
+  .ed-result__top b {
+    font-size: 4cqi;
+  }
+
+  .ed-result__meta {
+    font-size: 3.2cqi;
+    color: var(--ink-3);
+  }
+
+  .ed-source {
+    flex: none;
+    padding: 0.8cqi 2.4cqi;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 2.8cqi;
+    font-weight: 800;
+  }
+
+  .ed-source--quiet {
+    background: var(--wash);
+    color: var(--ink-3);
+  }
+
+  .ed-chips--sm {
+    gap: 1.4cqi;
+  }
+
+  .ed-chips--sm i {
+    padding: 0.7cqi 2.2cqi;
+    font-size: 2.8cqi;
+  }
+
+  /* The plate: the food large, then its portion and its numbers. */
+  .ed-plate__card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 3.2cqi;
+    padding: 4cqi;
+    border-radius: 5.4cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .ed-plate__art {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    place-items: center;
+    border-radius: 4cqi;
+    background: var(--wash);
+  }
+
+  .ed-plate__art :global(picture) {
+    display: contents;
+  }
+
+  .ed-plate__art :global(img) {
+    display: block;
+    width: auto;
+    height: 82%;
+    max-width: 80%;
+    object-fit: contain;
+  }
+
+  /* The bar, added under the yogurt once scanned (the yogurt's card gives up the room). */
+  .ed-plate__more {
+    overflow: hidden;
+  }
+
+  .ed-plate__row {
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    padding: 3cqi 3.6cqi;
+    border-radius: 4.6cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .ed-plate__thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 12cqi;
+    height: 12cqi;
+    border-radius: 3.4cqi;
+    background: var(--wash);
+  }
+
+  .ed-plate__thumb :global(picture) {
+    display: contents;
+  }
+
+  .ed-plate__thumb :global(img) {
+    width: 86%;
+    height: auto;
+  }
+
+  .ed-plate__rowtext {
+    display: grid;
+    flex: 1;
+    gap: 0.4cqi;
+    min-width: 0;
+    font-size: 3cqi;
+    color: var(--ink-3);
+  }
+
+  .ed-plate__rowtext b {
+    font-size: 3.7cqi;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ed-plate__name b {
+    font-size: 4.6cqi;
+    letter-spacing: -0.01em;
+  }
+
+  .ed-plate__portion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 3.4cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .ed-stepper {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqi;
+    color: var(--ink);
+  }
+
+  .ed-stepper b {
+    min-width: 13cqi;
+    text-align: center;
+    font-size: 4cqi;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-stepper :global(svg) {
+    width: 7cqi;
+    height: 7cqi;
+    padding: 1.4cqi;
+    border-radius: 50%;
+    border: 1px solid var(--line-2);
+    color: var(--accent);
+  }
+
+  .ed-stepper__plus {
+    display: grid;
+  }
+
+  .ed-plate__kcal {
+    font-size: 3.6cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .ed-plate__kcal b {
+    font-size: 9cqi;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-macro-rows {
+    display: grid;
+    gap: 2.2cqi;
+  }
+
+  .ed-macro {
+    display: grid;
+    grid-template-columns: 15cqi 1fr 10cqi;
+    align-items: center;
+    gap: 2.4cqi;
+    font-size: 3.2cqi;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .ed-macro b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-bar {
+    display: block;
+    height: 2cqi;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--wash);
+  }
+
+  .ed-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transform: scaleX(min(1, var(--to)));
+    transform-origin: 0 50%;
+  }
+
+  .ed-macro--p .ed-bar i, .ed-dm--p .ed-bar i { background: var(--protein); }
+  .ed-macro--c .ed-bar i, .ed-dm--c .ed-bar i { background: var(--carbs); }
+  .ed-macro--f .ed-bar i, .ed-dm--f .ed-bar i { background: var(--fat); }
+
+  .ed-cta {
+    padding: 4cqi;
+    font-size: 4.2cqi;
+  }
+
+  /* The scanner: a sheet risen from the bottom over a scrim; it sizes to its content, and grows as the match
+     appears. */
+  .ed-barcode {
+    z-index: 6;
+    padding: 0;
+    background: rgba(6, 10, 8, 0.5);
+  }
+
+  .ed-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 3cqi;
+    margin-top: auto;
+    padding: 3cqi 5.5cqi 7cqi;
+    border-radius: 7cqi 7cqi 0 0;
+    background: var(--bg);
+  }
+
+  :global([data-theme='dark']) .ed-sheet {
+    background: var(--card);
+  }
+
+  .ed-sheet__handle {
+    align-self: center;
+    width: 11cqi;
+    height: 1.4cqi;
+    border-radius: 99px;
+    background: var(--line-2);
+  }
+
+  .ed-sheet__title {
+    margin-top: 1cqi;
+    font-size: 5.6cqi;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .ed-sheet__sub {
+    margin-top: -1.8cqi;
+    font-size: 3.2cqi;
+    color: var(--ink-3);
+  }
+
+  .ed-view {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 0.86;
+    overflow: hidden;
+    border-radius: 5.4cqi;
+    /* The camera's view of a kitchen worktop: pale in the light theme, low-lit in the dark one. */
+    background: radial-gradient(circle at 50% 40%, #f4f1ea, #d8d2c4 80%);
+    --cam: rgba(22, 28, 24, 0.8);
+  }
+
+  :global([data-theme='dark']) .ed-view {
+    background: radial-gradient(circle at 50% 42%, #3d433f, #111412 78%);
+    --cam: #fff;
+  }
+
+  .ed-view__bar {
+    width: 74%;
+    margin-top: -10%;
+  }
+
+  .ed-view__bar :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ed-view__corners {
+    position: absolute;
+    inset: 12% 12% 28%;
+    background:
+      linear-gradient(var(--cam), var(--cam)) top left / 8cqi 0.9cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) top left / 0.9cqi 8cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) top right / 8cqi 0.9cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) top right / 0.9cqi 8cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) bottom left / 8cqi 0.9cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) bottom left / 0.9cqi 8cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) bottom right / 8cqi 0.9cqi no-repeat,
+      linear-gradient(var(--cam), var(--cam)) bottom right / 0.9cqi 8cqi no-repeat;
+    opacity: 0.9;
+  }
+
+  .ed-view__line {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 16%;
+    height: 0.7cqi;
+    border-radius: 99px;
+    background: #8fd9a3;
+    box-shadow: 0 0 3cqi #8fd9a3;
+    opacity: 0;
+  }
+
+  /* The camera's shutter, at the foot of the viewfinder. */
+  .ed-shutter {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    display: grid;
+    place-items: center;
+    width: 15cqi;
+    height: 15cqi;
+    margin-left: -7.5cqi;
+    border-radius: 50%;
+    border: 1cqi solid var(--cam);
+  }
+
+  .ed-shutter i {
+    width: 10.5cqi;
+    height: 10.5cqi;
+    border-radius: 50%;
+    background: var(--cam);
+  }
+
+  .ed-view__flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+  }
+
+  .ed-reveal {
+    display: flex;
+    flex-direction: column;
+    gap: 3cqi;
+    overflow: hidden;
+  }
+
+  .ed-hit {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2.4cqi 3cqi;
+    padding: 4cqi;
+    border-radius: 4.6cqi;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  }
+
+  .ed-hit__text {
+    display: grid;
+    gap: 0.6cqi;
+    font-size: 3.2cqi;
+    color: var(--ink-3);
+  }
+
+  .ed-hit__text b {
+    font-size: 4.2cqi;
+    color: var(--ink);
+  }
+
+  .ed-hit__kcal {
+    font-size: 3.2cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .ed-hit__kcal b {
+    font-size: 6.4cqi;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .ed-hit .ed-chips {
+    grid-column: 1 / -1;
+    gap: 1.6cqi;
+  }
+
+  .ed-hit .ed-chips i {
+    padding: 0.8cqi 2.6cqi;
+    font-size: 3cqi;
+  }
+
+  /* Today. */
+  .ed-today__head {
+    display: grid;
+    gap: 0.6cqi;
+  }
+
+  .ed-today__title {
+    font-size: 7.4cqi;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .ed-today__date {
+    font-size: 3.3cqi;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .ed-day {
+    display: grid;
+    justify-items: center;
+    gap: 3.6cqi;
+    padding: 4.4cqi 4.4cqi 5cqi;
+    border-radius: 5.4cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .ed-day .ed-section {
+    justify-self: start;
+  }
+
+  .ed-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46cqi;
+    aspect-ratio: 1;
+  }
+
+  .ed-ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ed-ring circle {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  .ed-ring__bg {
+    stroke: var(--wash);
+  }
+
+  .ed-ring__fg {
+    stroke: var(--accent);
+    stroke-linecap: round;
+  }
+
+  .ed-ring__text {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    font-size: 3cqi;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .ed-ring__text b {
+    font-size: 10cqi;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-day__macros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.4cqi;
+    justify-self: stretch;
+  }
+
+  .ed-dm {
+    display: grid;
+    gap: 1.2cqi;
+  }
+
+  .ed-dm__label {
+    font-size: 2.9cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .ed-dm b {
+    font-size: 4.2cqi;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-dm small {
+    font-size: 2.7cqi;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .ed-dm .ed-bar {
+    height: 1.6cqi;
+  }
+
+  .ed-meals {
+    display: grid;
+    gap: 2.6cqi;
+  }
+
+  .ed-meal {
+    display: flex;
+    align-items: center;
+    gap: 3.2cqi;
+    padding: 3.2cqi 4cqi 3.2cqi 3.2cqi;
+    border-radius: 4.6cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .ed-meal__art {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 13cqi;
+    height: 13cqi;
+    overflow: hidden;
+    border-radius: 3.6cqi;
+    background: var(--wash);
+  }
+
+  .ed-meal__art :global(picture) {
+    display: contents;
+  }
+
+  .ed-meal__art :global(img) {
+    display: block;
+    width: 84%;
+    height: 84%;
+    object-fit: contain;
+  }
+
+  /* The saved plate: its two foods, side by side. */
+  .ed-meal__art--pair {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .ed-meal__art--pair :global(img) {
+    width: 62%;
+    height: auto;
+  }
+
+  .ed-meal__art--pair :global(picture + picture img) {
+    margin-left: -24%;
+  }
+
+  .ed-meal__art.is-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ed-meal__text {
+    display: grid;
+    flex: 1;
+    gap: 0.6cqi;
+    min-width: 0;
+  }
+
+  .ed-meal__period {
+    font-size: 2.8cqi;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .ed-meal__text b {
+    font-size: 3.8cqi;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ed-meal__kcal {
+    flex: none;
+    font-size: 2.9cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .ed-add-plate {
+    margin-top: auto;
+  }
+
+  .ed-meal__kcal b {
+    font-size: 4cqi;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  /* Without motion: the day, complete. */
+  :global(html:not(.js)) .ed-search,
+  :global(.reduced-motion) .ed-search {
+    display: none;
+  }
+
+  :global(html:not(.js)) .ed-today,
+  :global(.reduced-motion) .ed-today {
+    visibility: visible;
+  }
+
+  @media (max-width: 860px) {
+    .ed-item {
+      display: none;
+    }
+  }
+</style>

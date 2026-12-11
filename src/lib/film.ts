@@ -352,9 +352,13 @@ export function initFilm() {
 
   const restart = () => build();
 
-  // Rebuild when the phone changes size (distances change).
+  // Rebuild when the phone changes size (distances change): only when the width changes, since phones report a
+  // resize whenever their address bar grows or shrinks while scrolling.
   let resizeTimer = 0;
+  let width = window.innerWidth;
   window.addEventListener('resize', () => {
+    if (window.innerWidth === width) return;
+    width = window.innerWidth;
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(build, 200);
   }, { passive: true });

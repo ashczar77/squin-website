@@ -1,8 +1,11 @@
 ---
 /**
- * A scroll chapter: the section holds still while the visitor scrolls, and the scroll plays its film.
- * The same for every chapter, so they look and move alike:
- * - it opens on the title alone, as large as the screen allows, which settles above the story as the film starts;
+ * A chapter: the words on the left, the film on the right. Two ways to play it:
+ * - scroll (the default): the section holds still while the visitor scrolls, and the scroll plays its film;
+ * - loop: the section scrolls by like any other, and its film plays by itself (on a loop) while it is on screen,
+ *   as the hero does. Its script drives the words in time with the film.
+ * Otherwise the same for every chapter, so they look and move alike:
+ * - (scroll) it opens on the title alone, as large as the screen allows, which settles above the story;
  * - the words, on the left, are read like a teleprompter: one beat at a time, the whole beat softly out of focus,
  *   the sentence the film is showing brought sharp (src/lib/chapter.ts plays this);
  * - the film, on the right (the slot), on a stage sized from its own height.
@@ -22,15 +25,17 @@ interface Props {
   beats: Beat[];
   /** The Pro note under the words, if any. */
   note?: string;
-  /** How long the section scrolls for (with motion), e.g. '760vh'. */
-  length: string;
+  /** Scroll chapters: how long the section scrolls for (with motion), e.g. '760vh'. */
+  length?: string;
+  /** Loop chapters: the film plays by itself while on screen; nothing is pinned. */
+  loop?: boolean;
   [key: `data-${string}`]: string | boolean | undefined;
 }
-const { id, title, beats, note, length, ...rest } = Astro.props;
+const { id, title, beats, note, length = '100vh', loop = false, ...rest } = Astro.props;
 const numbered = beats.length > 1;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section class="chapter" id={id} data-chapter aria-labelledby={`${id}-title`} style={`--len: ${length}`} {...rest}>
+<section class:list={['chapter', loop ? 'chapter--loop' : 'chapter--scroll']} id={id} data-chapter aria-labelledby={`${id}-title`} style={loop ? undefined : `--len: ${length}`} {...rest}>
   <div class="chapter__pin">
     <div class="wrap chapter__grid">
       <div class="chapter__copy">
@@ -83,7 +88,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* With motion, the section is tall and its content holds still (sticky) while the scroll plays it. */
-  :global(.js:not(.reduced-motion)) .chapter {
+  :global(.js:not(.reduced-motion)) .chapter--scroll {
     height: var(--len);
   }
 
@@ -91,7 +96,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding: clamp(72px, 10vw, 120px) 0;
   }
 
-  :global(.js:not(.reduced-motion)) .chapter__pin {
+  :global(.js:not(.reduced-motion)) .chapter--scroll .chapter__pin {
     position: sticky;
     top: 0;
     display: flex;
@@ -126,12 +131,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* With motion, the title's place is held at its settled size, and the title itself (anchored to the bottom of
      that place) grows past it for the opening: nothing else on the page moves while it changes size. */
-  :global(.js:not(.reduced-motion)) .ch-titlebox {
+  :global(.js:not(.reduced-motion)) .chapter--scroll .ch-titlebox {
     position: relative;
     height: calc(var(--title) * 1.92);
   }
 
-  :global(.js:not(.reduced-motion)) .chapter__title {
+  :global(.js:not(.reduced-motion)) .chapter--scroll .chapter__title {
     --intro: 0;
     position: absolute;
     left: 0;
@@ -303,11 +308,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
       gap: 18px;
     }
 
-    :global(.js:not(.reduced-motion)) .chapter__pin {
+    :global(.js:not(.reduced-motion)) .chapter--scroll .chapter__pin {
       padding: 84px 0 12px;
     }
 
-    :global(.js:not(.reduced-motion)) .chapter__grid {
+    :global(.js:not(.reduced-motion)) .chapter--scroll .chapter__grid {
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -358,7 +363,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
 
     :global(html:not(.js)) .chapter__stage,
-    :global(.reduced-motion) .chapter__stage {
+    :global(.reduced-motion) .chapter__stage,
+    .chapter--loop .chapter__stage {
       height: min(140cqi, 620px);
     }
   }
