@@ -43,21 +43,21 @@ export const content = {
     /** The tagline's second sentence. */
     title: sentence(1),
     /**
-     * The three beats. Each is told a phrase at a time as the scroll plays it (the phrases read as one paragraph
-     * where everything is shown at once).
+     * The three beats. Each is told a sentence at a time as the scroll plays it (they read as one paragraph where
+     * everything is shown at once). Every part is a complete sentence; none starts with "with" or "and".
      */
     beats: [
       {
         title: 'Show it what you have.',
-        lines: ['Photograph your fridge and cupboards,', 'and every ingredient is accounted for.', 'Missed something? Fine-tune the list with a tap.'],
+        lines: ['Photograph your fridge and cupboards.', 'Every ingredient is accounted for.', 'Missed something? Fine-tune the list with a tap.'],
       },
       {
-        title: 'Perfect meals, without the guesswork.',
-        lines: ['Recipes built from the ingredients you have on hand', 'and fitted to your goals,', "whether you're chasing calories or craving comfort."],
+        title: 'Perfect meals, no guesswork.',
+        lines: ['Recipes are built from the ingredients you have on hand.', 'Each one is fitted to your goals.', "Whether you're chasing calories or craving comfort, every recipe fits your day."],
       },
       {
         title: "Cook with a chef's confidence.",
-        lines: ['Restaurant-worthy meals at home.', 'Guided walkthroughs with built-in timers that keep you on beat,', 'with each technique explained so you learn the craft, not just the recipe.'],
+        lines: ['Restaurant-worthy meals, made at home.', 'Guided steps and built-in timers keep you on beat.', 'Each technique is explained, so you learn the craft, not just the recipe.'],
       },
     ],
     note: 'Recipes are part of Pro. Free includes one kitchen scan a week.',
@@ -136,6 +136,104 @@ export const content = {
       ],
       done: 'Plated up',
       logged: 'Added to today',
+    },
+  },
+  /**
+   * Chapter: This week. The planner: choose a style and the food you like, and the week is planned; the plan comes
+   * with its own shopping list. Facts match the app (features/planner): Weekly Prep is Pro (Free builds a one-day
+   * Starter plan); the shopping list (Grocery Gaps) lists only what the kitchen does not already have, grouped by
+   * aisle; ticked items move into the kitchen with one tap. The week's dishes use what the Tonight scan found.
+   */
+  week: {
+    title: ['Meal prep,', 'without the fuss.'],
+    beats: [
+      {
+        lines: ['Choose your style, from quick assemblies to batch cooking.', "Choose what kind of food you'd like to eat.", 'Your week is planned in moments.'],
+      },
+    ],
+    note: 'Weekly plans are part of Pro. Free includes a one-day starter plan.',
+    /** The planner's set-up sheet (planner_config_sheet.dart). */
+    config: {
+      title: 'Configure Meal Plan',
+      subtitle: 'Tailor horizon, schedule, and recipe vibe',
+      lens: 'Fit my goal',
+      horizon: {
+        label: '1. Planning horizon',
+        options: [
+          { label: '1-Day Plan', sub: 'Today / Rapid' },
+          { label: 'Weekly Prep', sub: '7 Days Cohesive', pick: true },
+        ],
+      },
+      meals: {
+        label: '2. Meals per day',
+        options: [
+          { n: '1', sub: 'One plate' },
+          { n: '2', sub: 'Two plates', on: true },
+          { n: '3', sub: 'Three plates' },
+          { n: '4', sub: 'With snack' },
+        ],
+      },
+      prep: {
+        label: '3. Prep style strategy',
+        options: [
+          { title: 'Cook Once, Eat Twice', badge: 'Batch + Remix', text: 'Cooks a double protein or grain base in Meal 1, then remixes it into a fast new dish next.', pick: true },
+          { title: 'Fastest Assembly', badge: '15 Min Max', text: 'Ready in 15 minutes or less, up to 5 ingredients, and single-pan or no-cook assembly.' },
+          { title: 'Clean Out The Fridge', badge: 'On-Hand Only', text: 'Builds every meal from your 10 on-hand kitchen items with zero extra grocery trips.' },
+        ],
+      },
+      vibe: {
+        label: '4. Recipe type & vibe',
+        styles: ['Fit macros', 'Getting Lean', 'Build muscle', 'Balanced', 'High protein', 'Fast'],
+        style: 'Fit macros',
+        stylePick: 'Balanced',
+        styleNote: 'Balanced, nourishing whole-food home cooking.',
+        flavorLabel: 'Flavor',
+        flavors: ['No preference', 'Mediterranean', 'Greek', 'Indian', 'Mexican', 'Japanese', 'Middle Eastern'],
+        flavorPick: 'Mediterranean',
+      },
+      generate: 'Generate Plan',
+      cost: 'Uses 1 AI generation.',
+    },
+    /** While the plan is built (the app's progress steps, in the site's words). */
+    building: {
+      title: 'Building your meal plan',
+      steps: ['Reading your goals', 'Planning each day', 'Balancing your macros', 'Writing your shopping list'],
+    },
+    /** The week, Monday to Sunday: each day's dinner (the photo), with its lunch for the phone's day view. */
+    days: [
+      { key: 'mon', day: 'Mon', date: 14, dinner: 'Lemon chicken, tomatoes and feta on rice', kcal: 610, tag: 'Batch cook' },
+      { key: 'tue', day: 'Tue', date: 15, dinner: 'Greek chicken rice bowl', kcal: 560, tag: 'Remix' },
+      { key: 'wed', day: 'Wed', date: 16, dinner: 'Baked salmon, green beans and tomatoes', kcal: 540, tag: 'Fast' },
+      { key: 'thu', day: 'Thu', date: 17, dinner: 'Shakshuka with feta', kcal: 480, tag: 'One pan' },
+      { key: 'fri', day: 'Fri', date: 18, dinner: 'Lemon garlic prawn orzo', kcal: 590, tag: 'Fast' },
+      { key: 'sat', day: 'Sat', date: 19, dinner: 'Spinach and feta frittata', kcal: 450, tag: 'Batch cook' },
+      { key: 'sun', day: 'Sun', date: 20, dinner: 'Roasted chickpea and vegetable bowl', kcal: 520, tag: 'Remix' },
+    ],
+    /** The planner screen (planner_screen.dart), on Monday. */
+    planner: {
+      title: 'Meal Planner',
+      week: 'This week',
+      heading: 'Planned Plates',
+      meals: [
+        { period: 'Lunch', title: 'Spinach and feta frittata', tag: 'Fast', time: 20, satiety: 78, photo: 'sat' },
+        { period: 'Dinner', title: 'Lemon chicken, tomatoes and feta on rice', tag: 'Batch cook', time: 35, satiety: 86, photo: 'mon' },
+      ],
+      add: 'Add to Today',
+    },
+    /** The shopping list (grocery_gaps_card.dart): only what the kitchen does not already have. */
+    grocery: {
+      title: 'Grocery Gaps Checklist',
+      copy: 'Copy List',
+      hint: 'Tap items or aisles as you shop, then move stocked items to Kitchen.',
+      filters: ['All', 'To Buy'],
+      aisles: [
+        { label: 'Proteins & Dairy', items: [{ name: 'Salmon fillets', for: 'For Baked salmon' }, { name: 'Prawns', for: 'For Prawn orzo' }] },
+        { label: 'Fresh Produce', items: [{ name: 'Green beans', for: 'For Baked salmon' }, { name: 'Courgettes', for: 'For 2 meals' }, { name: 'Red peppers', for: 'For 2 meals' }] },
+        { label: 'Pantry & Grains', items: [{ name: 'Orzo', for: 'For Prawn orzo' }, { name: 'Chickpeas', for: 'For Roasted chickpea bowl' }] },
+      ],
+      /** The button, with the number of ticked items. */
+      move: ['Move 1 Stocked Item to Kitchen', 'Move {n} Stocked Items to Kitchen'],
+      moved: 'Moved {n} stocked items into Kitchen inventory.',
     },
   },
   stores: {

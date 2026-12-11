@@ -4,14 +4,12 @@
  *    lifts out with a fact, and flies into the phone's list, where the count goes up;
  * 2. the phone takes the stage, "Generate recipes" is tapped, and the recipe studio fills;
  * 3. the first recipe is tapped; its steps play, each reached with "Next step", ending on the plated dish.
- * It opens on the title alone, as large as the screen allows; as the scroll starts it settles into place and the
- * story and the stage come in.
+ * The opening and the words are shared by every chapter (src/lib/chapter.ts).
  * Positions are measured from the page, so it fits any screen, and re-measured when the layout changes.
  */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { chapter } from './chapter';
+import { phoneTaps } from './phone';
 
 export function initTonight() {
   const section = document.querySelector<HTMLElement>('[data-tonight]');
@@ -21,9 +19,8 @@ export function initTonight() {
   const q = <T extends Element = HTMLElement>(s: string, root: ParentNode = section) => root.querySelector<T>(s)!;
   const qa = <T extends Element = HTMLElement>(s: string, root: ParentNode = section) => [...root.querySelectorAll<T>(s)];
 
-  const stage = q('[data-stage]');
+  const { tl, intro, stage, tell, play } = chapter(section);
   const phone = q('[data-tn-phone]');
-  const screen = q('.device__screen', phone);
   const touch = q('[data-tn-touch]');
   const count = q('[data-count]');
   const scene = (name: string) => q(`[data-tk="${name}"]`);
@@ -35,16 +32,7 @@ export function initTonight() {
     const s = stage.getBoundingClientRect();
     return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
   };
-  // Where something sits inside the phone's screen, in the screen's own (untilted) pixels: for the fingertip.
-  const onScreen = (el: HTMLElement) => {
-    let x = el.offsetWidth / 2;
-    let y = el.offsetHeight / 2;
-    for (let n: HTMLElement | null = el; n && n !== screen; n = n.offsetParent as HTMLElement | null) {
-      x += n.offsetLeft;
-      y += n.offsetTop;
-    }
-    return { x, y };
-  };
+
 
   // The found items, photo by photo (fridge first), each in the order the scan reaches it (top to bottom).
   const order = ['fridge', 'pantry'];
@@ -69,28 +57,6 @@ export function initTonight() {
     countLabel.textContent = (n === 1 ? countLabel.dataset.one : countLabel.dataset.many) ?? '';
   };
   showCount();
-
-  const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-
-  // ---- 0. The opening: the title alone, large and centred in the view, settles into its place above the story.
-  const intro = 1.1;
-  const pin = q('.tonight__pin');
-  const title = q('[data-tn-title]');
-  const titleBox = q('.tn-titlebox');
-  // How far down the title must sit (at its opening size) to be centred in the view below the header.
-  const lift = () => {
-    const prev = title.style.getPropertyValue('--intro');
-    title.style.setProperty('--intro', '1');
-    const h = title.offsetHeight;
-    title.style.setProperty('--intro', prev);
-    const p = pin.getBoundingClientRect();
-    const top = parseFloat(getComputedStyle(pin).paddingTop);
-    const bottom = titleBox.getBoundingClientRect().bottom - p.top;
-    return (top + p.height) / 2 - (bottom - h / 2);
-  };
-  tl.fromTo(title, { '--intro': 1, y: lift }, { '--intro': 0, y: 0, duration: intro - 0.1, ease: 'power2.inOut' }, 0)
-    .fromTo(stage, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, intro - 0.55)
-    .fromTo(q('[data-tn-note]'), { opacity: 0 }, { opacity: 1, duration: 0.4 }, intro - 0.3);
 
   const gap = 0.62; // between items
   let at = intro + 0.4;
@@ -182,13 +148,8 @@ export function initTonight() {
   // ---- 2. The phone takes the stage; the recipe studio.
   const beat2 = at + 0.3;
   tl.to(stage, { '--k': 1, duration: 0.8, ease: 'power2.inOut' }, beat2);
-  const tap = (el: () => HTMLElement, t0: number) => {
-    tl.set(touch, { x: () => onScreen(el()).x, y: () => onScreen(el()).y, scale: 0.85 }, t0)
-      .to(touch, { opacity: 1, scale: 1, duration: 0.12 }, t0)
-      .to(el(), { scale: 0.96, duration: 0.08, ease: 'power2.in' }, t0 + 0.14)
-      .to(el(), { scale: 1, duration: 0.2, ease: 'back.out(3)' }, t0 + 0.22)
-      .to(touch, { opacity: 0, scale: 0.9, duration: 0.14 }, t0 + 0.32);
-  };
+  const tap = phoneTaps(tl, phone, touch);
+
   tap(() => q('[data-generate]'), beat2 + 0.9);
   const toRecipes = beat2 + 1.3;
   tl.to(scene('kitchen'), { xPercent: -30, autoAlpha: 0, duration: 0.4, ease: 'power2.inOut' }, toRecipes)
@@ -227,49 +188,11 @@ export function initTonight() {
     .fromTo(q('.tk__logged'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, plated + 0.35)
     .to({}, { duration: 0.8 });
 
-  // ---- The words, read like a teleprompter: one beat at a time, the whole beat softly out of focus, and the
-  // phrase the film is showing brought sharp. Past phrases sit a little fainter than the ones still to come.
-  const end = plated + 0.35;
-  const marks = [intro, beat2, beat3, end];
-  const phrases = [
+  // ---- The words: each sentence comes sharp as the film shows it.
+  tell([
     [intro, pantryAt, verdict],
     [beat2, toRecipes + 0.3, toRecipes + 0.9],
     [beat3, toCook + 0.5, toCook + 0.5 + 2 * 0.75],
-  ];
-  const beat = (i: number) => q(`[data-story-beat="${i}"]`);
-  const phrase = (i: number, j: number) => q(`[data-phrase="${i}-${j}"]`);
-  const sharp = { opacity: 1, filter: 'blur(0px)' };
-  const ahead = { opacity: 0.3, filter: 'blur(2.5px)' };
-  const behind = { opacity: 0.2, filter: 'blur(1.5px)' };
-  const away = { opacity: 0, filter: 'blur(14px)' };
-
-  qa('[data-story-beat]').forEach((b) => gsap.set(b, { ...away, y: 40 }));
-  qa('[data-phrase]').forEach((p) => gsap.set(p, p.dataset.phrase === '0-0' ? sharp : ahead));
-
-  phrases.forEach((times, i) => {
-    // The first beat rises in as the title settles; each next one rises out of a soft blur as the last lifts away.
-    if (i === 0) {
-      tl.to(beat(0), { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.5, ease: 'power3.out' }, intro - 0.45);
-    } else {
-      tl.to(beat(i - 1), { ...away, y: -40, duration: 0.35, ease: 'power2.in' }, marks[i] - 0.35)
-        .to(beat(i), { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.5, ease: 'power3.out' }, marks[i]);
-    }
-    times.forEach((t0, j) => {
-      if (j === 0) {
-        if (i > 0) tl.to(phrase(i, 0), { ...sharp, duration: 0.3 }, marks[i] + 0.1);
-        return;
-      }
-      tl.to(phrase(i, j - 1), { ...behind, duration: 0.3 }, t0 - 0.05)
-        .to(phrase(i, j), { ...sharp, duration: 0.3 }, t0);
-    });
-  });
-
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top top',
-    end: 'bottom bottom',
-    scrub: 1,
-    animation: tl,
-    invalidateOnRefresh: true,
-  });
+  ]);
+  play();
 }

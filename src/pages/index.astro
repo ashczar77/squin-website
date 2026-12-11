@@ -2,15 +2,19 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Tonight from '../components/Tonight.astro';
+import Week from '../components/Week.astro';
 ---
 <Base>
   <Hero />
   <Tonight />
+  <Week />
 </Base>
 
 <script>
   import { initScroll } from '../lib/scroll';
   import { initTonight } from '../lib/tonight';
+  import { initWeek } from '../lib/week';
   initScroll();
   initTonight();
+  initWeek();
 </script>

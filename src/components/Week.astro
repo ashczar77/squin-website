@@ -1,0 +1,1021 @@
+---
+/**
+ * Chapter: This week. The planner, played by the scroll (src/lib/week.ts):
+ * 1. the set-up sheet: Weekly Prep and a prep style are chosen;
+ * 2. the sheet scrolls to the food: a recipe style and a cuisine are chosen, and the plan is generated;
+ * 3. the plan is built, and the week's seven dinners fan out of the phone into the empty week beside it;
+ * 4. (film only) the dinners gather up, the planner scrolls to the shopping list, items are ticked off as they are
+ *    bought, and moved into the kitchen with one tap.
+ * The phone's screens follow the app's own (features/planner). Without motion it shows the planned week.
+ */
+import { Picture } from 'astro:assets';
+import { content } from '../content';
+import Chapter from './Chapter.astro';
+import Phone from './Phone.astro';
+import mon from '../assets/tonight/dish.jpg';
+import tue from '../assets/week/tue.jpg';
+import wed from '../assets/week/wed.jpg';
+import thu from '../assets/week/thu.jpg';
+import fri from '../assets/week/fri.jpg';
+import sat from '../assets/week/sat.jpg';
+import sun from '../assets/week/sun.jpg';
+
+const w = content.week;
+const c = w.config;
+const photos: Record<string, ImageMetadata> = { mon, tue, wed, thu, fri, sat, sun };
+const items = w.grocery.aisles.flatMap((a) => a.items);
+const icon = {
+  tune: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="13" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  leaf: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5c-3-1.2-4.6-3.4-4.6-6.1 1.7 0 3.4.8 4.6 2.3 1.2-1.5 2.9-2.3 4.6-2.3 0 2.7-1.6 4.9-4.6 6.1zM8 9.2C7 7.6 7.2 5.2 8 3c.8 2.2 1 4.6 0 6.2z" fill="currentColor"/></svg>',
+  today: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.5h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="11" width="3" height="3" rx=".8" fill="currentColor"/></svg>',
+  week: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 4.5v11M12.5 4.5v11" stroke="currentColor" stroke-width="1.6"/></svg>',
+  bulb: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 14.5h5M8.5 17h3M10 3a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  bolt: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 2.5 4.5 11h5l-1 6.5L15.5 9h-5z" fill="currentColor"/></svg>',
+  fridge: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8h10M8 5v1.5M8 10.5v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  spark: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l1.6 4.4 4.4 1.6-4.4 1.6L10 14.5l-1.6-4.4L4 8.5l4.4-1.6zM15 13l.7 1.8 1.8.7-1.8.7L15 18l-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/></svg>',
+  check: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clock: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  plus: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  copy: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  chevron: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
+---
+<Chapter id="week" title={w.title} beats={w.beats} note={w.note} length="760vh" data-week>
+  <!-- The week, Monday to Sunday: each slot waits empty until its dinner lands in it. -->
+  <ol class="wk-fan" aria-label="The planned week">
+    {w.days.map((d, i) => (
+      <li class="wk-slot" style={`--a: ${(i - 3) * 4}deg`} data-slot={i} data-a={(i - 3) * 4}>
+        <span class="wk-slot__day" aria-hidden="true">{d.day[0]}</span>
+        <figure class="wk-card" data-card={i}>
+          <Picture src={photos[d.key]} widths={[240, 400]} sizes="(min-width: 900px) 160px, 28vw" formats={['avif', 'webp']} alt={d.dinner} />
+          <figcaption>
+            <span class="wk-card__day">{d.day}</span>
+            <span class="wk-card__kcal">{d.kcal} kcal</span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ol>
+
+  <div class="ch-phone" data-phone-wrap>
+    <Phone class="ch-phone__device" data-wk-phone>
+      <!-- 1. The set-up sheet. -->
+      <div class="tk wk-config" data-wk="config">
+        <div class="wk-sheet">
+          <span class="wk-sheet__handle" aria-hidden="true"></span>
+          <p class="wk-sheet__title">{c.title}</p>
+          <p class="tk__small">{c.subtitle}</p>
+          <span class="wk-lens"><Fragment set:html={icon.leaf} />{c.lens}</span>
+          <div class="wk-scroll">
+            <div class="wk-scroll__in" data-wk-scroll>
+              <p class="wk-label">{c.horizon.label}</p>
+              <div class="wk-row">
+                {c.horizon.options.map((o, i) => (
+                  <div class="wk-pill wk-opt" data-horizon={i}>
+                    <i class="wk-sel" data-sel={o.pick ? 'pick' : 'start'}></i>
+                    <span class="wk-pill__icon"><Fragment set:html={i === 0 ? icon.today : icon.week} /></span>
+                    <span class="wk-pill__label">{o.label}</span>
+                    <span class="wk-pill__sub">{o.sub}</span>
+                  </div>
+                ))}
+              </div>
+              <p class="wk-label">{c.meals.label}</p>
+              <div class="wk-row wk-row--4">
+                {c.meals.options.map((o) => (
+                  <div class="wk-count wk-opt">
+                    {o.on && <i class="wk-sel is-on"></i>}
+                    <span class="wk-count__n">{o.n}</span>
+                    <span class="wk-count__sub">{o.sub}</span>
+                  </div>
+                ))}
+              </div>
+              <p class="wk-label">{c.prep.label}</p>
+              {c.prep.options.map((o, i) => (
+                <div class="wk-prep wk-opt" data-prep={i}>
+                  <i class="wk-sel" data-sel={o.pick ? 'pick' : i === 1 ? 'start' : undefined}></i>
+                  <span class="wk-prep__icon"><Fragment set:html={prepIcons[i]} /></span>
+                  <span class="wk-prep__body">
+                    <span class="wk-prep__top"><b>{o.title}</b><span class="wk-badge">{o.badge}</span></span>
+                    <span class="wk-prep__text">{o.text}</span>
+                  </span>
+                </div>
+              ))}
+              <p class="wk-label" data-wk-vibe>{c.vibe.label}</p>
+              <div class="wk-chips">
+                {c.vibe.styles.map((s) => (
+                  <span class="wk-chip" data-style={s}>{s}<i class="wk-chip__on" data-sel={s === c.vibe.stylePick ? 'pick' : s === c.vibe.style ? 'start' : undefined}>{s}</i></span>
+                ))}
+              </div>
+              <p class="wk-label wk-label--sub">{c.vibe.flavorLabel}</p>
+              <div class="wk-chips">
+                {c.vibe.flavors.map((f, i) => (
+                  <span class="wk-chip" data-flavor={f}>{f}<i class="wk-chip__on" data-sel={f === c.vibe.flavorPick ? 'pick' : i === 0 ? 'start' : undefined}>{f}</i></span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <span class="tk__btn" data-generate><Fragment set:html={icon.spark} />{c.generate}</span>
+          <p class="tk__cost">{c.cost}</p>
+        </div>
+      </div>
+
+      <!-- 2. Building the plan. -->
+      <div class="tk wk-build" data-wk="build">
+        <div class="wk-build__card">
+          <svg class="wk-build__ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" /><circle cx="20" cy="20" r="16" pathLength="100" data-wk-ring /></svg>
+          <p class="wk-build__title">{w.building.title}</p>
+          <ul class="wk-build__steps">
+            {w.building.steps.map((s, i) => (
+              <li data-build={i}>
+                <span class="wk-build__dot"><Fragment set:html={icon.check} /></span>
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3. The planner: the week, Monday's plates, and the shopping list below. -->
+      <div class="tk wk-plan" data-wk="plan">
+        <div class="wk-plan__head">
+          <p class="wk-plan__title">{w.planner.title}<Fragment set:html={icon.tune} /></p>
+          <span class="wk-lens"><Fragment set:html={icon.leaf} />{c.lens}</span>
+        </div>
+        <div class="wk-scroll wk-plan__scroll">
+          <div class="wk-scroll__in" data-wk-plan-scroll>
+            <p class="wk-plan__week">{w.planner.week}</p>
+            <div class="wk-strip">
+              {w.days.map((d, i) => (
+                <span class:list={['wk-strip__day', { 'is-on': i === 0 }]}>
+                  <span>{d.day[0]}</span>
+                  <b>{d.date}</b>
+                  <i data-dot={i}></i>
+                </span>
+              ))}
+            </div>
+            <p class="tk__label wk-plan__h">{w.planner.heading}</p>
+            {w.planner.meals.map((m, i) => (
+              <div class="wk-meal" data-meal={i}>
+                <div class="wk-meal__top">
+                  <span class="wk-meal__period">{m.period}</span>
+                  <span class="wk-meal__tag">{m.tag}</span>
+                </div>
+                <div class="wk-meal__main">
+                  <span class="wk-meal__art" aria-hidden="true"><Picture src={photos[m.photo]} widths={[120]} sizes="48px" formats={['avif', 'webp']} alt="" /></span>
+                  <b>{m.title}</b>
+                </div>
+                <div class="wk-meal__foot">
+                  <span class="wk-meal__time"><Fragment set:html={icon.clock} />{m.time} min</span>
+                  <span class="wk-meal__sat"><Fragment set:html={icon.bolt} />{m.satiety}/100 Satiety</span>
+                  <span class="wk-meal__add"><Fragment set:html={icon.plus} />{w.planner.add}</span>
+                </div>
+              </div>
+            ))}
+
+            <div class="wk-grocery" data-wk-grocery>
+              <div class="wk-grocery__top">
+                <b>{w.grocery.title}</b>
+                <span class="wk-grocery__chev"><Fragment set:html={icon.chevron} /></span>
+                <span class="wk-grocery__copy"><Fragment set:html={icon.copy} />{w.grocery.copy}</span>
+              </div>
+              <p class="wk-grocery__hint">{w.grocery.hint}</p>
+              <div class="wk-grocery__filters">
+                {w.grocery.filters.map((f, i) => <span class:list={['tk__choice', { 'is-on': i === 0 }]}>{f}</span>)}
+              </div>
+              {w.grocery.aisles.map((a) => (
+                <div class="wk-aisle">
+                  <p class="wk-aisle__label" data-aisle={a.label}>{a.label}</p>
+                  {a.items.map((it) => {
+                    const k = items.indexOf(it);
+                    return (
+                      <div class="wk-item" data-item={k}>
+                        <span class="wk-item__box"><span class="wk-item__tick" data-tick={k}><Fragment set:html={icon.check} /></span></span>
+                        <span class="wk-item__text">
+                          <span class="wk-item__name">{it.name}<i class="wk-item__strike" data-strike={k}></i></span>
+                          <span class="wk-item__for">{it.for}</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+              <span class="tk__btn wk-grocery__move" data-wk-move><Fragment set:html={icon.fridge} /><span data-move-label data-one={w.grocery.move[0]} data-many={w.grocery.move[1]}>{w.grocery.move[1].replace('{n}', '0')}</span></span>
+            </div>
+          </div>
+        </div>
+        <p class="wk-toast" data-wk-toast><Fragment set:html={icon.fridge} /><span data-toast-label data-text={w.grocery.moved}>{w.grocery.moved.replace('{n}', '4')}</span></p>
+      </div>
+
+      <span class="tk__touch wk-touch" data-wk-touch aria-hidden="true"></span>
+    </Phone>
+  </div>
+</Chapter>
+
+<style>
+  /* ---------- The week: seven slots fanned like a hand of cards, left of the phone ----------
+     Placed from the phone (as Tonight's photos are), so the air between them is the same on every screen. */
+  .wk-fan {
+    position: absolute;
+    left: max(0px, calc(100% - 45.2cqh - 5cqh - 70cqh));
+    top: 4cqh;
+    width: 70cqh;
+    height: 86cqh;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each slot sits on one arc: turned (--a, four degrees apart) about a point well below the hand. */
+  .wk-slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 27cqh;
+    aspect-ratio: 896 / 1200;
+    margin: -18cqh 0 0 -13.5cqh;
+    border-radius: 2.6cqh;
+    transform: rotate(var(--a));
+    transform-origin: 50% 280%;
+  }
+
+  /* The empty slot: a quiet outline with its day, until the dinner lands. */
+  .wk-slot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1.5px dashed color-mix(in srgb, var(--ink-3) 55%, transparent);
+    background: color-mix(in srgb, var(--card) 40%, transparent);
+    /* Fades once its dinner has landed (the film sets --ghost), so a gathered week leaves no empty outlines. */
+    opacity: var(--ghost, 1);
+  }
+
+  /* The day's initial, near the top of its slot, where the arc spreads the slots widest. */
+  .wk-slot__day {
+    position: absolute;
+    left: 50%;
+    top: 9%;
+    font-size: clamp(11px, 2.2cqh, 15px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    transform: translate(-50%, -50%);
+    opacity: var(--ghost, 1);
+  }
+
+  .wk-card {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    border: 0.6cqh solid var(--frame);
+    background: var(--card);
+    box-shadow: 0 3cqh 6cqh -3cqh rgba(20, 36, 27, 0.5), 0 1cqh 2cqh -1cqh rgba(20, 36, 27, 0.25);
+    will-change: transform;
+  }
+
+  .wk-card :global(picture),
+  .wk-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .wk-card figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 1.4cqh 1.4cqh;
+    background: linear-gradient(to top, rgba(10, 14, 12, 0.72), transparent);
+    color: #fff;
+    font-size: clamp(9px, 1.7cqh, 12px);
+    font-weight: 800;
+  }
+
+  .wk-card__day {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .wk-card__kcal {
+    padding: 0.3cqh 1cqh;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- The phone's screens (as the app draws them) ---------- */
+  .wk-build,
+  .wk-plan {
+    visibility: hidden;
+  }
+
+  /* The set-up sheet, as the app shows it: a modal risen from the bottom to 90% of the screen, over a scrim that
+     dims the whole screen behind it (status bar included), so its rounded corners sit on one even shade. */
+  .wk-config {
+    z-index: 6;
+    padding: 24cqi 0 0;
+    background: rgba(6, 10, 8, 0.5);
+  }
+
+  .wk-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2cqi;
+    flex: 1;
+    min-height: 0;
+    padding: 2.6cqi 5cqi 5cqi;
+    border-radius: 7cqi 7cqi 0 0;
+    background: var(--bg);
+  }
+
+  :global([data-theme='dark']) .wk-sheet {
+    background: var(--card);
+  }
+
+  .wk-sheet__handle {
+    align-self: center;
+    width: 10cqi;
+    height: 1.3cqi;
+    margin-bottom: 2cqi;
+    border-radius: 99px;
+    background: var(--line-2);
+  }
+
+  .wk-sheet__title {
+    font-size: 5.4cqi;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .wk-lens {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 1cqi;
+    margin-top: 1.4cqi;
+    padding: 1cqi 2.6cqi;
+    border-radius: 3cqi;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 2.9cqi;
+    font-weight: 800;
+  }
+
+  .wk-lens :global(svg) {
+    width: 3.4cqi;
+    height: 3.4cqi;
+  }
+
+  /* A screen part that scrolls: the inner sheet is moved by the film. */
+  .wk-scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 2cqi -5cqi 0;
+    padding: 0 5cqi;
+    overflow: hidden;
+  }
+
+  .wk-scroll__in {
+    display: flex;
+    flex-direction: column;
+    gap: 2cqi;
+    padding-bottom: 4cqi;
+  }
+
+  .wk-label {
+    margin-top: 2.6cqi;
+    font-size: 2.8cqi;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .wk-label--sub {
+    margin-top: 1cqi;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  .wk-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4cqi;
+  }
+
+  .wk-row--4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.8cqi;
+  }
+
+  /* Anything that can be chosen; its "chosen" look is a layer (.wk-sel) the film fades in and out. */
+  .wk-opt {
+    position: relative;
+    border-radius: 4cqi;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  :global([data-theme='dark']) .wk-opt {
+    background: var(--elevated);
+  }
+
+  .wk-sel {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    opacity: 0;
+  }
+
+  .wk-sel.is-on,
+  :global(html:not(.js)) .wk-sel[data-sel='pick'],
+  :global(.reduced-motion) .wk-sel[data-sel='pick'] {
+    opacity: 1;
+  }
+
+  .wk-pill {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 2cqi;
+    align-items: center;
+    padding: 2.6cqi 3cqi;
+  }
+
+  .wk-pill__icon {
+    grid-row: span 2;
+    color: var(--accent);
+  }
+
+  .wk-pill__icon :global(svg) {
+    width: 5cqi;
+    height: 5cqi;
+  }
+
+  .wk-pill__label {
+    font-size: 3.4cqi;
+    font-weight: 800;
+  }
+
+  .wk-pill__sub {
+    font-size: 2.7cqi;
+    color: var(--ink-3);
+  }
+
+  .wk-count {
+    display: grid;
+    justify-items: center;
+    padding: 2cqi 0.6cqi;
+  }
+
+  .wk-count__n {
+    font-size: 4.6cqi;
+    font-weight: 800;
+  }
+
+  .wk-count__sub {
+    font-size: 2.3cqi;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .wk-prep {
+    display: flex;
+    gap: 3cqi;
+    padding: 3cqi;
+  }
+
+  .wk-prep__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 8.6cqi;
+    height: 8.6cqi;
+    border-radius: 2.6cqi;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+
+  .wk-prep__icon :global(svg) {
+    width: 5cqi;
+    height: 5cqi;
+  }
+
+  .wk-prep__body {
+    display: grid;
+    gap: 0.8cqi;
+  }
+
+  .wk-prep__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6cqi;
+    font-size: 3.4cqi;
+  }
+
+  .wk-badge {
+    flex: none;
+    padding: 0.5cqi 1.8cqi;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 2.4cqi;
+    font-weight: 800;
+  }
+
+  .wk-prep__text {
+    font-size: 2.8cqi;
+    line-height: 1.35;
+    color: var(--ink-3);
+  }
+
+  .wk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6cqi;
+  }
+
+  /* A chip; its chosen look is a copy of it on top, filled with the accent. */
+  .wk-chip {
+    position: relative;
+    padding: 1.4cqi 3cqi;
+    border-radius: 99px;
+    border: 1px solid var(--line-2);
+    font-size: 3cqi;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .wk-chip__on {
+    position: absolute;
+    inset: -1px;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-style: normal;
+    opacity: 0;
+  }
+
+  :global(html:not(.js)) .wk-chip__on[data-sel='pick'],
+  :global(.reduced-motion) .wk-chip__on[data-sel='pick'] {
+    opacity: 1;
+  }
+
+  .wk-config .tk__btn {
+    margin-top: 2cqi;
+  }
+
+  .wk-config .tk__btn :global(svg),
+  .wk-grocery__move :global(svg) {
+    width: 4.4cqi;
+    height: 4.4cqi;
+  }
+
+  .wk-touch {
+    z-index: 8;
+  }
+
+  /* Building: a ring that fills, and the steps ticking off. */
+  /* Over the sheet, which dims and softens behind it. */
+  .wk-build {
+    z-index: 7;
+    justify-content: center;
+    padding: 15cqi 6cqi 6cqi;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(3px);
+  }
+
+  .wk-build__card {
+    display: grid;
+    justify-items: center;
+    gap: 3cqi;
+    padding: 8cqi 6cqi;
+    border-radius: 6cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .wk-build__ring {
+    width: 16cqi;
+    height: 16cqi;
+    transform: rotate(-90deg);
+  }
+
+  .wk-build__ring circle {
+    fill: none;
+    stroke-width: 3.4;
+    stroke: var(--wash);
+  }
+
+  .wk-build__ring circle + circle {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+  }
+
+  .wk-build__title {
+    font-size: 4.6cqi;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .wk-build__steps {
+    display: grid;
+    gap: 2.6cqi;
+    justify-self: stretch;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wk-build__steps li {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqi;
+    font-size: 3.3cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .wk-build__dot {
+    display: grid;
+    place-items: center;
+    width: 5cqi;
+    height: 5cqi;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-2);
+    color: transparent;
+  }
+
+  .wk-build__dot :global(svg) {
+    width: 3.6cqi;
+    height: 3.6cqi;
+  }
+
+  /* The planner. */
+  /* Scrolls right to the screen's bottom edge (as a real list does), with only a little air under its last card. */
+  .wk-plan {
+    gap: 1.6cqi;
+    padding-bottom: 0;
+  }
+
+  .wk-plan__scroll .wk-scroll__in {
+    padding-bottom: 3cqi;
+  }
+
+  .wk-plan__head {
+    display: grid;
+    gap: 0.6cqi;
+  }
+
+  .wk-plan__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 6.4cqi;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .wk-plan__title :global(svg) {
+    width: 5.6cqi;
+    height: 5.6cqi;
+  }
+
+  .wk-plan__scroll {
+    margin-top: 1cqi;
+  }
+
+  .wk-plan__week {
+    font-size: 3.6cqi;
+    font-weight: 800;
+  }
+
+  .wk-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1.2cqi;
+  }
+
+  .wk-strip__day {
+    display: grid;
+    justify-items: center;
+    gap: 0.6cqi;
+    padding: 1.8cqi 0 1.4cqi;
+    border-radius: 3.4cqi;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 2.6cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .wk-strip__day b {
+    font-size: 3.6cqi;
+    color: var(--ink);
+  }
+
+  .wk-strip__day.is-on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  }
+
+  .wk-strip__day i {
+    width: 1.1cqi;
+    height: 1.1cqi;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .wk-plan__h {
+    margin-top: 1.6cqi;
+  }
+
+  .wk-meal {
+    display: grid;
+    gap: 2cqi;
+    padding: 3.4cqi;
+    border-radius: 5cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .wk-meal__top,
+  .wk-meal__foot {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqi;
+  }
+
+  .wk-meal__period {
+    font-size: 2.6cqi;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .wk-meal__tag {
+    margin-left: auto;
+    padding: 0.6cqi 2cqi;
+    border-radius: 2.4cqi;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 2.6cqi;
+    font-weight: 800;
+  }
+
+  .wk-meal__main {
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    font-size: 3.6cqi;
+    line-height: 1.2;
+  }
+
+  .wk-meal__art {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 11cqi;
+    height: 11cqi;
+    overflow: hidden;
+    border-radius: 3.4cqi;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+
+  .wk-meal__art :global(picture),
+  .wk-meal__art :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .wk-meal__foot {
+    font-size: 2.8cqi;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .wk-meal__foot > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8cqi;
+  }
+
+  .wk-meal__foot :global(svg) {
+    width: 3.2cqi;
+    height: 3.2cqi;
+  }
+
+  .wk-meal__sat {
+    color: var(--accent);
+  }
+
+  .wk-meal__add {
+    margin-left: auto;
+    padding: 1.2cqi 2cqi;
+    border-radius: 2.6cqi;
+    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    color: var(--accent);
+  }
+
+  /* The shopping list. */
+  .wk-grocery {
+    display: grid;
+    gap: 2cqi;
+    margin-top: 2cqi;
+    padding: 3.6cqi;
+    border-radius: 5cqi;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .wk-grocery__top {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqi;
+    font-size: 3.8cqi;
+  }
+
+  .wk-grocery__chev :global(svg) {
+    width: 3.8cqi;
+    height: 3.8cqi;
+    color: var(--ink-3);
+  }
+
+  .wk-grocery__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8cqi;
+    margin-left: auto;
+    font-size: 2.8cqi;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .wk-grocery__copy :global(svg) {
+    width: 3.2cqi;
+    height: 3.2cqi;
+  }
+
+  .wk-grocery__hint {
+    font-size: 2.8cqi;
+    line-height: 1.35;
+    color: var(--ink-3);
+  }
+
+  .wk-grocery__filters {
+    display: flex;
+    gap: 1.4cqi;
+  }
+
+  .wk-aisle {
+    display: grid;
+  }
+
+  .wk-aisle__label {
+    margin: 1cqi 0 0.6cqi;
+    overflow: hidden;
+    font-size: 2.5cqi;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .wk-item {
+    display: flex;
+    align-items: center;
+    gap: 2.6cqi;
+    padding: 1.2cqi 0;
+    overflow: hidden;
+  }
+
+  .wk-item__box {
+    position: relative;
+    flex: none;
+    width: 4.6cqi;
+    height: 4.6cqi;
+    border-radius: 1.2cqi;
+    border: 1.5px solid var(--line-2);
+  }
+
+  .wk-item__tick {
+    position: absolute;
+    inset: -1.5px;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: var(--accent);
+    color: var(--accent-ink);
+    opacity: 0;
+  }
+
+  .wk-item__tick :global(svg) {
+    width: 3.8cqi;
+    height: 3.8cqi;
+  }
+
+  .wk-item__text {
+    display: grid;
+  }
+
+  .wk-item__name {
+    position: relative;
+    justify-self: start;
+    font-size: 3.4cqi;
+    font-weight: 700;
+  }
+
+  .wk-item__strike {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 55%;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .wk-item__for {
+    font-size: 2.7cqi;
+    color: var(--ink-3);
+  }
+
+  .wk-grocery__move {
+    margin-top: 1.4cqi;
+    padding: 3cqi;
+    font-size: 3.3cqi;
+  }
+
+  .wk-toast {
+    position: absolute;
+    left: 5cqi;
+    right: 5cqi;
+    bottom: 6cqi;
+    display: flex;
+    align-items: center;
+    gap: 2cqi;
+    padding: 3cqi 3.6cqi;
+    border-radius: 4cqi;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 3cqi;
+    font-weight: 700;
+    opacity: 0;
+  }
+
+  .wk-toast :global(svg) {
+    flex: none;
+    width: 4.4cqi;
+    height: 4.4cqi;
+    color: var(--accent);
+  }
+
+  /* Without motion: the planned week (the planner, with the dinners in place). */
+  :global(html:not(.js)) .wk-config,
+  :global(.reduced-motion) .wk-config,
+  :global(html:not(.js)) .wk-build,
+  :global(.reduced-motion) .wk-build {
+    display: none;
+  }
+
+  :global(html:not(.js)) .wk-plan,
+  :global(.reduced-motion) .wk-plan {
+    visibility: visible;
+  }
+
+  /* ---------- Narrow screens: the week above, the phone below it (rising over it when in use). ---------- */
+  @media (max-width: 860px) {
+    .wk-fan {
+      left: 50%;
+      top: 0;
+      width: 70cqh;
+      height: 70cqh;
+      transform: translateX(-50%);
+      /* Out of sight while the raised phone is in use; in view as it lowers. */
+      opacity: calc(1 - var(--k));
+    }
+
+    .wk-slot {
+      top: 46%;
+    }
+  }
+</style>
