@@ -1,0 +1,85 @@
+---
+/**
+ * The close: the emblem, one line, and the store badges (which read "Coming soon" until the listings exist).
+ * The header's "Get the app" button leads here.
+ */
+import { content } from '../content';
+import Leaf from './Leaf.astro';
+import StoreBadges from './StoreBadges.astro';
+const t = content.get;
+---
+<section class="get" id="get" aria-labelledby="get-title">
+  <div class="wrap get__inner">
+    <span class="get__mark" aria-hidden="true"><Leaf class="get__leaf" /></span>
+    <h2 class="headline get__title" id="get-title" data-grow>{t.title.map((line, i) => (
+      <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
+    ))}</h2>
+    <p class="get__text">{t.text}</p>
+    <StoreBadges />
+  </div>
+</section>
+
+<style>
+  .get {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(48px, 5vw, 72px) 0 clamp(56px, 6vw, 88px);
+    background: var(--bg);
+  }
+
+  /* A soft glow of the accent behind the close, so the page ends on a held breath rather than a hard stop. */
+  .get::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(900px, 120vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .get__inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .get__mark {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 40px -24px rgba(20, 36, 27, 0.5);
+    color: var(--accent);
+  }
+
+  .get__mark :global(.get__leaf) {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* The same headline as every chapter: its resting size matches theirs; it opens larger (src/lib/grow.ts). */
+  .get__title {
+    --rest: clamp(2.8rem, 6.4vw, 5.6rem);
+    margin-top: clamp(20px, 2vw, 28px);
+    font-size: var(--rest);
+  }
+
+  .get__text {
+    margin: clamp(14px, 1.4vw, 20px) 0 clamp(22px, 2.2vw, 30px);
+    font-size: clamp(17px, 1.5vw, 20px);
+    font-weight: 550;
+    color: var(--ink-2);
+  }
+
+  .get :global(.stores) {
+    justify-content: center;
+  }
+</style>

@@ -12,6 +12,7 @@
  * Without motion (or JavaScript) it is a plain section: the title, every beat in full, and the film's end state.
  */
 import '../styles/film.css';
+import Silhouette from './Silhouette.astro';
 
 interface Beat {
   /** Optional: a chapter told in one beat needs no heading of its own. */
@@ -29,9 +30,11 @@ interface Props {
   length?: string;
   /** Loop chapters: the film plays by itself while on screen; nothing is pinned. */
   loop?: boolean;
+  /** The line drawing behind the phone (as the plate behind the hero's): one of the app's symbols. */
+  symbol: 'pot' | 'calendar' | 'lens';
   [key: `data-${string}`]: string | boolean | undefined;
 }
-const { id, title, beats, note, length = '100vh', loop = false, ...rest } = Astro.props;
+const { id, title, beats, note, length = '100vh', loop = false, symbol, ...rest } = Astro.props;
 const numbered = beats.length > 1;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
@@ -40,7 +43,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="wrap chapter__grid">
       <div class="chapter__copy">
         <div class="ch-titlebox">
-          <h2 class="headline chapter__title" id={`${id}-title`} data-ch-title>{title.map((line, i) => (
+          <h2 class="headline chapter__title" id={`${id}-title`} data-ch-title data-grow={loop ? '[data-stage]' : undefined}>{title.map((line, i) => (
             <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
           ))}</h2>
         </div>
@@ -73,6 +76,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
       <div class="chapter__col">
         <div class="chapter__stage" data-stage>
+          <!-- Behind the phone, as behind the hero's: a soft glow, and a large line drawing of this chapter's idea. -->
+          <div class="ch-backdrop" aria-hidden="true"><i class="ch-halo"></i><span class="ch-symbol"><Silhouette kind={symbol} /></span></div>
           <slot />
         </div>
       </div>
@@ -96,6 +101,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding: clamp(72px, 10vw, 120px) 0;
   }
 
+  /* A loop chapter scrolls by like any section: no more air above and below than the sections around it. */
+  .chapter--loop .chapter__pin {
+    padding: clamp(56px, 6vw, 88px) 0;
+  }
+
   :global(.js:not(.reduced-motion)) .chapter--scroll .chapter__pin {
     position: sticky;
     top: 0;
@@ -108,7 +118,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .chapter__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
     align-items: center;
     gap: clamp(24px, 4vw, 64px);
     width: 100%;
@@ -125,6 +135,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* Larger than life (the shared headline style, global.css). */
   .chapter__title {
+    --rest: var(--title);
     font-size: var(--title);
     white-space: nowrap;
   }
@@ -277,7 +288,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .chapter__stage {
     --k: 0;
     position: relative;
-    height: min(76svh, 660px, 82cqi);
+    /* Tall enough for a phone the size of the hero's (its height is 92% of the stage's). */
+    height: min(84svh, 670px, 104cqi);
     container-type: size;
   }
 

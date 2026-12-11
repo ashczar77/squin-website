@@ -33,6 +33,47 @@
   }
 }
 
+/* ---------- The hero's backdrop, behind every chapter's phone ----------
+   Centred on the phone: at the right of the stage on wide screens (the phone's centre is 21.7 stage-height units in
+   from the right), in the middle on narrow ones. */
+.ch-backdrop {
+  position: absolute;
+  z-index: 0;
+  right: 21.7cqh;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ch-backdrop > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+.ch-halo {
+  width: 110cqh;
+  height: 96cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent 72%);
+  filter: blur(10px);
+}
+
+/* As large behind the phone as the plate is behind the hero's. */
+.ch-symbol {
+  width: 86cqh;
+  height: 86cqh;
+}
+
+@media (max-width: 860px) {
+  .ch-backdrop {
+    right: 50%;
+    top: 48%;
+  }
+}
+
 /* ---------- The app's screen parts ---------- */
 /* One screen of the app, filling the phone's screen below the status bar. */
 .tk {

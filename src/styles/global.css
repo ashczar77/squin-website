@@ -2,6 +2,13 @@
 @import '@fontsource/instrument-serif/latin-400-italic.css';
 
 @font-face {
+  font-family: 'Outfit Wordmark';
+  font-weight: 900;
+  font-display: block;
+  src: url('../fonts/outfit-900-wordmark.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Jakarta Outline Digits';
   font-weight: 800;
   font-display: swap;
@@ -43,6 +50,10 @@
   /* Type system, the same on every page: two faces, each with one job.
      --font (the app's own sans) sets everything: body, UI, and the heavy first line of a headline.
      --font-display (a serif italic) is the accent only: the second line of a headline, and story headings. */
+  /* The wordmark's own colours (the app's wordmark widget), light theme; and where its i-dot copy is cut. */
+  --brand-ink: #14241b;
+  --brand-green: #2b7a4b;
+  --tittle-cut: 0.795em; /* Outfit: descent 0.26em + the 0.535em cut above the baseline */
   --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   /* For outlined numbers: the same sans at 800, digits only. The published files build some digits from
      overlapping shapes (the 3's diagonal runs into its bowl), and an outline shows every crossing. This copy has
@@ -67,6 +78,8 @@
   --ink-3: #7f8782;
   --elevated: #282b29;
   --frame: #3d413e; /* the photo edge, grey enough to read on the dark page */
+  --brand-ink: #f1f5f2;
+  --brand-green: #5dc795;
   --accent: #8fd9a3;
   --accent-ink: #0e1411;
   --wash: #1e2b23;
@@ -275,30 +288,43 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--ink);
+  color: var(--brand-ink);
   text-decoration: none;
 }
 
 .wordmark__icon {
   width: 30px;
   height: 30px;
-  color: var(--accent);
+  color: var(--brand-green);
 }
 
+/* The app's wordmark: Outfit Black, tracked in by 2% of its size. */
 .wordmark__name {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-family: 'Outfit Wordmark', var(--font);
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
   line-height: 1;
+  /* Optical: the word sits a touch low beside the mark otherwise. */
+  transform: translateY(-1px);
 }
 
-.wordmark__dot {
-  display: inline-block;
-  width: 0.24em;
-  height: 0.24em;
-  margin-left: 0.08em;
-  border-radius: 50%;
-  background: var(--accent);
+.wordmark__i {
+  position: relative;
+}
+
+/* A green copy of the letter over it, showing only its dot. */
+.wordmark__tittle {
+  position: absolute;
+  inset: 0;
+  color: var(--brand-green);
+  /* The font's own line height (ascent + descent), so the copy's letter sits exactly on the original's. */
+  line-height: normal;
+  clip-path: inset(0 0 var(--tittle-cut) 0);
+}
+
+.wordmark__stop {
+  color: var(--brand-green);
 }
 
 /* ---------- Theme switch ---------- */
@@ -431,6 +457,13 @@ button {
 .hero__title {
   /* Sized so the longest line ("Every ingredient,", about 7.7em) fits the 640px column. */
   font-size: clamp(2.5rem, 5.2vw, 4.9rem);
+}
+
+/* A headline that opens large and settles as its section comes in (src/lib/grow.ts): its size runs from the opening
+   size (--big, worked out from the page) down to its resting size (--rest, set by its section). */
+.js:not(.reduced-motion) [data-grow] {
+  font-size: calc(var(--rest) + (var(--big, var(--rest)) - var(--rest)) * var(--intro, 0));
+  white-space: nowrap;
 }
 
 /* A headline: a heavy sans line over a serif-italic accent line in the brand green. Used by every big heading. */

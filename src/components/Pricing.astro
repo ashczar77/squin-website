@@ -1,0 +1,197 @@
+---
+/**
+ * Free and Pro, side by side, as the app's own paywall compares them. Prices and limits from docs/PRICING_MODEL.md
+ * (in the app repo); the words in content.ts.
+ */
+import { content } from '../content';
+const t = content.pricing;
+const check = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<section class="pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <h2 class="headline pricing__title" id="pricing-title" data-grow>{t.title.map((line, i) => (
+      <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
+    ))}</h2>
+
+    <div class="pricing__grid">
+      {t.plans.map((p) => (
+        <article class:list={['plan', `plan--${p.key}`]}>
+          <div class="plan__top">
+            <h3 class="plan__name">{p.key === 'pro' ? <span class="pro plan__pro">{p.name}</span> : p.name}</h3>
+            {p.badge && <span class="plan__badge">{p.badge}</span>}
+          </div>
+          <p class="plan__price"><b>{p.price}</b>{p.per && <span>{p.per}</span>}</p>
+          <p class="plan__note">{p.note}</p>
+          <ul class="plan__list">
+            {p.features.map((f) => <li><span class="plan__tick"><Fragment set:html={check} /></span>{f}</li>)}
+          </ul>
+          <a class:list={['btn', 'plan__cta', p.key === 'pro' ? 'btn--primary' : 'btn--ghost']} href="#get">{p.cta}</a>
+        </article>
+      ))}
+    </div>
+    <p class="pricing__small">{t.small}</p>
+  </div>
+</section>
+
+<style>
+  .pricing {
+    padding: clamp(40px, 4vw, 64px) 0 clamp(24px, 3vw, 40px);
+    background: var(--bg);
+  }
+
+  /* The same headline as every chapter: its resting size matches theirs; it opens larger (src/lib/grow.ts). */
+  .pricing__title {
+    --rest: clamp(2.8rem, 6.4vw, 5.6rem);
+    font-size: var(--rest);
+  }
+
+  .pricing__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.6vw, 24px);
+    margin-top: clamp(28px, 3vw, 44px);
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+    padding: clamp(22px, 2.2vw, 30px);
+    border-radius: 26px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  /* Pro is the one to look at: a ring of the accent, and a little lift. */
+  .plan--pro {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 30px 60px -36px rgba(20, 36, 27, 0.5);
+  }
+
+  .plan__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 32px;
+  }
+
+  .plan__name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .plan__pro {
+    padding: 4px 14px;
+    font-size: 14px;
+  }
+
+  .plan__badge {
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .plan__price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 14px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .plan__price b {
+    font-size: clamp(2.4rem, 3.4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .plan__note {
+    min-height: 3em;
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .plan__list {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 24px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  /* When the card is wide, the list runs in two columns: no long, empty right-hand side, and a shorter card. */
+  @container (min-width: 520px) {
+    .plan__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+    }
+  }
+
+  .plan__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    font-size: 15px;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  .plan__tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+
+  .plan--pro .plan__tick {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .plan__tick :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Both plans end on their button, level with each other. */
+  .plan__cta {
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .pricing__small {
+    margin: 16px 0 0;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 760px) {
+    .pricing__grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 520px;
+    }
+
+    .plan__note {
+      min-height: 0;
+    }
+  }
+</style>

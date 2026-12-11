@@ -1,11 +1,17 @@
 ---
-/** The product's name as live text, so a rename needs no new artwork. */
+/**
+ * The brand lockup: the leaf mark beside the wordmark. The wordmark is the app's (lib/widgets, the wordmark widget): the name in
+ * lower case with a full stop, in Outfit Black, the dot of each i and the full stop in the brand green. The name is
+ * live text from brand.ts, so a rename needs no new artwork; the dots are coloured by laying a green copy of each
+ * "i" over it, cut to show only its dot (the app cuts at 0.535 of the font size above the baseline).
+ */
 import { brand } from '../brand';
 import Leaf from './Leaf.astro';
-interface Props { href?: string; label?: boolean }
+interface Props { href?: string }
 const { href = '/' } = Astro.props;
+const letters = [...brand.name.toLowerCase()];
 ---
 <a class="wordmark" href={href} aria-label={`${brand.name} home`}>
   <Leaf class="wordmark__icon" />
-  <span class="wordmark__name">{brand.name}<span class="wordmark__dot" aria-hidden="true"></span></span>
+  <span class="wordmark__name" aria-hidden="true">{letters.map((c) => (c === 'i' || c === 'j' ? <span class="wordmark__i">{c}<span class="wordmark__tittle">{c}</span></span> : c))}<span class="wordmark__stop">.</span></span>
 </a>

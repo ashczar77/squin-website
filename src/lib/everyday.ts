@@ -23,18 +23,10 @@ export function initEveryday() {
   const q = <T extends Element = HTMLElement>(s: string, root: ParentNode = section) => root.querySelector<T>(s)!;
   const qa = <T extends Element = HTMLElement>(s: string, root: ParentNode = section) => [...root.querySelectorAll<T>(s)];
 
-  const stage = q('[data-stage]');
   const phone = q('[data-ed-phone]');
   const touch = q('[data-ed-touch]');
   const scene = (name: string) => q(`[data-ed="${name}"]`);
   const narrow = () => matchMedia('(max-width: 860px)').matches;
-
-  // Where something appears on the stage (as seen, so the phone's tilt counts).
-  const box = (el: Element) => {
-    const r = el.getBoundingClientRect();
-    const s = stage.getBoundingClientRect();
-    return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
-  };
 
   // A number shown in the phone, counted from one value to another.
   const counter = (el: HTMLElement, from: number) => {
@@ -96,26 +88,69 @@ export function initEveryday() {
       else gsap.set(q(`[data-ed-fill="${key}"]`), { scaleX: Math.min(1, before[key] / goal) });
     });
 
-    // Lifts out: from its place in the phone into the open stage beside it, centred there and facing forward at
-    // full size, with its card. With `hold`, it settles back to exactly where it came from after that long.
+    // Lifts out, as the hero's cards do: the food rises out of the phone, turning from the phone's tilt to face the
+    // viewer as it comes forward over the phone, while the screen behind it softens and dims; its card appears with
+    // it. With `hold`, it then retraces the same path, back to exactly its place and tilt in the screen, and hands
+    // over to the picture there as the screen clears. All of it happens inside a "ghost" of the phone: a frame with
+    // exactly the phone's place, size and 3D turn, so positions in it are the screen's own.
+    const wrap = phone.closest<HTMLElement>('[data-phone-wrap]')!;
+    const screen = q('.device__screen', phone);
+    const ghost = q('[data-ed-ghost]');
+    const tilt = { t: 1 };
+    // The phone's turn (as in film.css, .ch-phone, with --k at 1), scaled by t: 1 = the phone's, 0 = facing us.
+    const turn = () => (ghost.style.transform = `translateY(-50%) perspective(1600px) rotateY(${-10 * tilt.t}deg) rotateX(${4 * tilt.t}deg) rotateZ(${tilt.t}deg)`);
+    Object.assign(ghost.style, {
+      left: `${wrap.offsetLeft}px`,
+      top: `${wrap.offsetTop}px`,
+      width: `${wrap.offsetWidth}px`,
+      height: `${wrap.offsetHeight}px`,
+    });
+    tilt.t = 1;
+    turn();
+    // Where something sits inside the phone, in the phone's own (untilted) pixels.
+    const within = (el: HTMLElement) => {
+      let x = 0;
+      let y = 0;
+      for (let n: HTMLElement | null = el; n && n !== wrap; n = n.offsetParent as HTMLElement | null) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+    };
+    const dim = (on: boolean, at: number, duration: number) =>
+      tl.to(screen, { filter: () => getComputedStyle(document.documentElement).getPropertyValue(on ? '--film-dim-on' : '--film-dim-off').trim(), duration }, at);
+    gsap.set(screen, { filter: getComputedStyle(document.documentElement).getPropertyValue('--film-dim-off').trim() });
+
     const lift = (item: HTMLElement, source: HTMLElement, at: number, hold: number | null) => {
       if (narrow()) return;
-      const s = box(source);
       const w = item.offsetWidth;
       const h = item.offsetHeight;
       const tag = item.querySelector<HTMLElement>('.ed-tag');
-      // The whole of it (the picture and the card under it, centred on each other), set close beside the phone with
-      // a clear gap, never touching it, and centred top to bottom.
+      // Its place in the screen, read when it lifts (the screen's layout may have moved since the run began: the
+      // scanner sheet grows, for one).
+      const at0 = () => {
+        const s = within(source);
+        return { x: s.x + s.w / 2 - w / 2, y: s.y + s.h / 2 - h / 2, scale: Math.min(s.w / w, s.h / h) };
+      };
+      // Out: over the left of the phone, a little beyond it, centred top to bottom with its card, and forward.
       const tall = tag ? h * 0.94 + tag.offsetHeight : h;
-      const wide = Math.max(w, tag?.offsetWidth ?? 0);
-      const gap = 28;
-      const open = box(phone).x;
-      const home = { x: s.x + s.w / 2 - w / 2, y: s.y + s.h / 2 - h / 2, scale: Math.min(s.w / w, s.h / h) };
-      tl.fromTo(item, { opacity: 0, ...home }, { opacity: 1, x: Math.max(0, open - gap - wide / 2 - w / 2), y: (stage.clientHeight - tall) / 2, scale: 1, duration: 0.65, ease: 'back.out(1.2)' }, at);
+      const out = { x: wrap.offsetWidth * 0.12 - w / 2, y: (wrap.offsetHeight - tall) / 2, scale: 1, z: 60 };
+      let home = at0();
+      const homeAt = (k: 'x' | 'y' | 'scale') => () => home[k];
+      tl.call(() => { home = at0(); }, [], at)
+        .fromTo(item, { opacity: 0, x: homeAt('x'), y: homeAt('y'), scale: homeAt('scale'), z: 0 }, { opacity: 1, duration: 0.12, immediateRender: false }, at)
+        .to(item, { ...out, duration: 0.7, ease: 'power3.out' }, at)
+        .to(tilt, { t: 0, duration: 0.7, ease: 'power3.out', onUpdate: turn }, at);
+      dim(true, at, 0.6);
       if (tag) tl.fromTo(tag, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 }, at + 0.5);
       if (hold === null) return;
-      if (tag) tl.to(tag, { opacity: 0, duration: 0.15 }, at + 0.65 + hold);
-      tl.to(item, { ...home, duration: 0.5, ease: 'power2.inOut' }, at + 0.7 + hold).to(item, { opacity: 0, duration: 0.1 }, at + 1.15 + hold);
+      const back = at + 0.7 + hold;
+      if (tag) tl.to(tag, { opacity: 0, duration: 0.2 }, back);
+      tl.to(item, { x: homeAt('x'), y: homeAt('y'), scale: homeAt('scale'), z: 0, duration: 0.6, ease: 'power3.inOut' }, back + 0.05)
+        .to(tilt, { t: 1, duration: 0.6, ease: 'power3.inOut', onUpdate: turn }, back + 0.05)
+        // Home: the picture in the phone is the same picture in the same place, so it simply takes over.
+        .to(item, { opacity: 0, duration: 0.15, ease: 'none' }, back + 0.6);
+      dim(false, back + 0.05, 0.45);
     };
 
     // ---- 1. Search.
@@ -142,7 +177,7 @@ export function initEveryday() {
     lift(q('[data-ed-item="yogurt"]'), q('[data-ed-plate-art] img'), 4.45, 0.75);
 
     // ---- 2. "Scan barcode", on the same screen, opens the scanner.
-    const s2 = 6.2;
+    const s2 = 7.0;
     tap(() => q('[data-ed-scan]'), s2 - 0.35);
     tl.to(scene('barcode'), { autoAlpha: 1, duration: 0.25 }, s2).to(q('.ed-sheet'), { yPercent: 0, duration: 0.5, ease: 'power3.out' }, s2);
     tap(() => q('[data-ed-snap]'), s2 + 0.75);
@@ -179,6 +214,7 @@ export function initEveryday() {
     words(section, tl, [[0, s2, s3]], null);
     const end = joins + 3.4;
     tl.to([scene('today'), q('[data-ed-item="day"]')], { autoAlpha: 0, duration: 0.4 }, end)
+      .to(screen, { filter: () => getComputedStyle(document.documentElement).getPropertyValue('--film-dim-off').trim(), duration: 0.4 }, end)
       .to([q('[data-phrase="0-1"]'), q('[data-phrase="0-2"]')], { opacity: 0.3, filter: 'blur(2.5px)', duration: 0.4 }, end)
       .to(q('[data-phrase="0-0"]'), { opacity: 1, filter: 'blur(0px)', duration: 0.4 }, end)
       .to({}, { duration: 0.2 });

@@ -1,0 +1,167 @@
+---
+/**
+ * A legal or support page in the site's design. The words are read, unchanged, from the published page at the
+ * project root (privacy/, terms/, support/), which the app's legal sync keeps word for word with the app. Only
+ * the page around them is the site's own.
+ */
+import { readFileSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  /** The folder at the project root: 'privacy', 'terms' or 'support'. */
+  page: string;
+}
+const { page } = Astro.props;
+const html = readFileSync(`${page}/index.html`, 'utf8');
+const title = html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1].trim() ?? '';
+const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+// The text between the heading and the old page's own links (the site's header and footer replace those).
+const body = html.split(/<\/h1>/)[1]?.split(/<nav aria-label="Website">/)[0]?.trim() ?? '';
+const links = [
+  { href: '/privacy/', label: 'Privacy Policy', key: 'privacy' },
+  { href: '/terms/', label: 'Terms of Use', key: 'terms' },
+  { href: '/support/', label: 'Support', key: 'support' },
+];
+---
+<Base title={title} description={description}>
+  <main class="legal">
+    <div class="wrap legal__grid">
+      <aside class="legal__side">
+        <nav class="legal__nav" aria-label="Legal">
+          {links.map((l) => <a href={l.href} aria-current={l.key === page ? 'page' : undefined}>{l.label}</a>)}
+        </nav>
+      </aside>
+      <article class="legal__body">
+        <h1 class="headline legal__title"><span>{title}</span></h1>
+        <div class="legal__text" set:html={body} />
+      </article>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .legal {
+    padding: clamp(112px, 11vw, 140px) 0 clamp(80px, 10vw, 130px);
+    background: var(--bg);
+  }
+
+  .legal__grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+
+  .legal__side {
+    position: sticky;
+    top: 110px;
+  }
+
+  .legal__nav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .legal__nav a {
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: var(--ink-2);
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .legal__nav a:hover {
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .legal__nav a[aria-current='page'] {
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .legal__body {
+    max-width: 760px;
+  }
+
+  .legal__title {
+    font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  }
+
+  .legal__text {
+    margin-top: clamp(24px, 3vw, 36px);
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  .legal__text :global(p) {
+    margin: 0 0 18px;
+  }
+
+  .legal__text :global(h2) {
+    margin: 48px 0 14px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .legal__text :global(ul) {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legal__text :global(li) {
+    position: relative;
+    padding: 16px 18px 16px 42px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .legal__text :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 26px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .legal__text :global(a) {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  @media (max-width: 860px) {
+    .legal__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .legal__side {
+      position: static;
+    }
+
+    .legal__nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legal__nav a {
+      border: 1px solid var(--line);
+    }
+  }
+</style>

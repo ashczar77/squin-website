@@ -1,10 +1,13 @@
 ---
-/** The leaf emblem, drawn in the current text colour so it follows the theme. */
-interface Props { class?: string }
-const { class: cls } = Astro.props;
+/**
+ * The brand mark: a leaf in a ring, in the current text colour so it follows the theme. The exact geometry of the
+ * app's own mark (the app repo, lib/widgets/brand_mark_geometry.dart: a unit square, here scaled by 100).
+ */
+interface Props { class?: string; ring?: boolean }
+const { class: cls, ring = true } = Astro.props;
 ---
-<svg class={cls} viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <circle cx="24" cy="24" r="21" />
-  <path d="M23 40V30c0-6 4-9 9-11 3-1 6-3 7-6 1 6-1 12-6 15-2 1-4 2-6 2" />
-  <path d="M23 34c-5-1-9-5-9-10 0-2 0-4 1-6 2 1 3 2 5 4-1-3 0-6 2-8 2-3 2-5 2-7 4 2 7 6 8 10" />
+<svg class={cls} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {ring && <circle cx="50" cy="50" r="46.6" />}
+  <path d="M44.3 96 L44.3 72 C44.3 56 61.5 50.5 76.8 44.2 C78.5 65 69 79 53.4 84" />
+  <path d="M44.3 84 C29 80 23.5 63 28 49.2 Q31.5 51 35.2 54.2 C31.5 43.5 43.2 35 42.2 23.2 C53.5 31.5 58.8 41.5 58.8 53.8" />
 </svg>

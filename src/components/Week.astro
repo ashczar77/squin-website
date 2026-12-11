@@ -41,12 +41,11 @@ const icon = {
 };
 const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
 ---
-<Chapter id="week" title={w.title} beats={w.beats} note={w.note} length="760vh" data-week>
+<Chapter id="week" title={w.title} beats={w.beats} note={w.note} length="760vh" symbol="calendar" data-week>
   <!-- The week, Monday to Sunday: each slot waits empty until its dinner lands in it. -->
   <ol class="wk-fan" aria-label="The planned week">
     {w.days.map((d, i) => (
       <li class="wk-slot" style={`--a: ${(i - 3) * 4}deg`} data-slot={i} data-a={(i - 3) * 4}>
-        <span class="wk-slot__day" aria-hidden="true">{d.day[0]}</span>
         <figure class="wk-card" data-card={i}>
           <Picture src={photos[d.key]} widths={[240, 400]} sizes="(min-width: 900px) 160px, 28vw" formats={['avif', 'webp']} alt={d.dinner} />
           <figcaption>
@@ -216,53 +215,30 @@ const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
   /* ---------- The week: seven slots fanned like a hand of cards, left of the phone ----------
      Placed from the phone (as Tonight's photos are), so the air between them is the same on every screen. */
   .wk-fan {
+    --u: min(1cqh, (100cqw - 52cqh) / 70);
     position: absolute;
-    left: max(0px, calc(100% - 45.2cqh - 5cqh - 70cqh));
-    top: 4cqh;
-    width: 70cqh;
-    height: 86cqh;
+    left: max(0px, calc(100% - 45.2cqh - 5cqh - 70 * var(--u)));
+    top: calc((100cqh - 86 * var(--u)) / 2);
+    width: calc(70 * var(--u));
+    height: calc(86 * var(--u));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Each slot sits on one arc: turned (--a, four degrees apart) about a point well below the hand. */
+  /* Each dinner's place on one arc: turned (--a, four degrees apart) about a point well below the hand. Nothing
+     shows there until the dinner arrives. Sized in --u: the stage's height unit, or less where the stage is narrow,
+     so the hand always fits beside the phone. */
   .wk-slot {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 27cqh;
+    width: calc(27 * var(--u));
     aspect-ratio: 896 / 1200;
-    margin: -18cqh 0 0 -13.5cqh;
+    margin: calc(-18 * var(--u)) 0 0 calc(-13.5 * var(--u));
     border-radius: 2.6cqh;
     transform: rotate(var(--a));
     transform-origin: 50% 280%;
-  }
-
-  /* The empty slot: a quiet outline with its day, until the dinner lands. */
-  .wk-slot::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: 1.5px dashed color-mix(in srgb, var(--ink-3) 55%, transparent);
-    background: color-mix(in srgb, var(--card) 40%, transparent);
-    /* Fades once its dinner has landed (the film sets --ghost), so a gathered week leaves no empty outlines. */
-    opacity: var(--ghost, 1);
-  }
-
-  /* The day's initial, near the top of its slot, where the arc spreads the slots widest. */
-  .wk-slot__day {
-    position: absolute;
-    left: 50%;
-    top: 9%;
-    font-size: clamp(11px, 2.2cqh, 15px);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    transform: translate(-50%, -50%);
-    opacity: var(--ghost, 1);
   }
 
   .wk-card {
@@ -1005,6 +981,7 @@ const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
   /* ---------- Narrow screens: the week above, the phone below it (rising over it when in use). ---------- */
   @media (max-width: 860px) {
     .wk-fan {
+      --u: 1cqh;
       left: 50%;
       top: 0;
       width: 70cqh;

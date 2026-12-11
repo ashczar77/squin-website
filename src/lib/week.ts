@@ -110,7 +110,6 @@ export function initWeek() {
       { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.75, ease: 'power3.out' },
       t0,
     )
-      .to(slots[i], { '--ghost': 0, duration: 0.2 }, t0 + 0.4)
       .to(q(`[data-dot="${i}"]`), { opacity: 1, scale: 1, duration: 0.2, ease: 'back.out(2)' }, t0 + 0.3);
   });
 

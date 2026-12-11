@@ -17,8 +17,8 @@ export const content = {
     description: `${n} shows you what is in your food, in plain language. Snap a plate, scan a barcode or cook from your fridge. Coming soon to iPhone and Android.`,
   },
   nav: [
-    { label: 'How it works', href: '/#how' },
-    { label: 'Features', href: '/#features' },
+    { label: 'How it works', href: '/#kitchen' },
+    { label: 'Features', href: '/#every-day' },
     { label: 'Pricing', href: '/#pricing' },
   ],
   cta: 'Get the app',
@@ -336,6 +336,81 @@ export const content = {
       ],
       addPlate: 'Add Plate',
     },
+  },
+  /**
+   * Insights: the app's quieter strengths, in three tiles that play when they come into view. Facts match the app:
+   * Nutrition Analytics over 7 or 30 days (calories against target, pillar consistency, 12 micronutrients against
+   * a personal RDA); coach briefs through the day (coach_intelligence_engine.dart), the weekly review is Pro;
+   * privacy as in the published policy (not sold, not used for ads, deleted with the account).
+   */
+  insights: {
+    title: ['Insights,', 'you can trust.'],
+    tiles: [
+      {
+        key: 'patterns',
+        heading: 'Your month, at a glance.',
+        text: 'Thirty days of calories, macros and micros, measured against your own targets.',
+      },
+      {
+        key: 'coach',
+        heading: 'Advice that fits your day.',
+        text: 'Short, timely briefs built from what you ate and how you felt.',
+      },
+      {
+        key: 'privacy',
+        heading: 'Yours, and only yours.',
+        text: 'Your data is never sold or used for ads. Delete your account, and your history goes with it.',
+      },
+    ],
+    /** Nutrition Analytics, last 30 days: each day's calories as a share of the target (1 = on target). */
+    patterns: {
+      title: 'Nutrition Analytics',
+      range: ['7 days', '30 days'],
+      days: [0.92, 1.04, 0.88, 0.97, 1.12, 0.95, 0.83, 1.01, 0.94, 0.9, 1.06, 0.98, 0.86, 0.93, 1.08, 0.99, 0.91, 0.96, 1.03, 0.87, 0.95, 1.0, 0.92, 0.97, 1.1, 0.94, 0.89, 0.98, 1.02, 0.96],
+      target: 'Target',
+      pillars: { title: 'Pillar consistency', items: [{ key: 'p', label: 'Protein', value: 86 }, { key: 'c', label: 'Carbs', value: 74 }, { key: 'f', label: 'Fats', value: 81 }] },
+    },
+    coach: {
+      back: { badge: 'Coach Weekly Review', headline: '19 plates analysed on Fit my goal', pro: true },
+      front: {
+        badge: 'Evening Coach Check',
+        headline: '38g protein and 640 kcal left tonight',
+        message: 'A dinner with about 38g protein fits the room left in the daily targets.',
+        action: 'Best Kitchen Match',
+      },
+    },
+    privacy: ['Never sold', 'Never used for ads', 'Deleted with your account'],
+  },
+  /** Free and Pro, as the app's paywall compares them (paywall_benefits_card.dart; docs/PRICING_MODEL.md). */
+  pricing: {
+    title: ['Start free,', 'go further with Pro.'],
+    plans: [
+      {
+        key: 'free',
+        name: 'Free',
+        price: '$0',
+        per: '',
+        note: 'No card needed.',
+        features: ['Food search and barcode scans, unlimited', '3 plate scans a week', '1 kitchen scan a week', 'One-day starter meal plans', 'Daily log and 30-day insights'],
+        cta: 'Get the app',
+      },
+      {
+        key: 'pro',
+        name: 'Pro',
+        price: '$59.99',
+        per: 'a year',
+        note: 'Or $9.99 a month. The yearly plan starts with a 7-day free trial.',
+        badge: 'Half the monthly price',
+        features: ['Everything in Free', '35 plate scans a week', '7 kitchen scans a week, up to 4 photos each', '40 AI generations a week, for recipes and meal plans', 'Weekly meal plans with a shopping list', 'Coach weekly review'],
+        cta: 'Try Pro free for 7 days',
+      },
+    ],
+    small: 'Prices in US dollars. Subscriptions renew until cancelled in your App Store or Google Play settings.',
+  },
+  /** The close: where to get it. */
+  get: {
+    title: [`${n} is`, 'almost here.'],
+    text: 'Coming soon to iPhone and Android.',
   },
   stores: {
     note: 'Coming soon',

@@ -4,12 +4,18 @@ import Hero from '../components/Hero.astro';
 import Tonight from '../components/Tonight.astro';
 import Week from '../components/Week.astro';
 import Everyday from '../components/Everyday.astro';
+import Insights from '../components/Insights.astro';
+import Pricing from '../components/Pricing.astro';
+import Get from '../components/Get.astro';
 ---
 <Base>
   <Hero />
   <Tonight />
   <Week />
   <Everyday />
+  <Insights />
+  <Pricing />
+  <Get />
 </Base>
 
 <script>
@@ -17,8 +23,12 @@ import Everyday from '../components/Everyday.astro';
   import { initTonight } from '../lib/tonight';
   import { initWeek } from '../lib/week';
   import { initEveryday } from '../lib/everyday';
+  import { initInsights } from '../lib/insights';
+  import { initGrowTitles } from '../lib/grow';
   initScroll();
   initTonight();
   initWeek();
   initEveryday();
+  initInsights();
+  initGrowTitles();
 </script>
