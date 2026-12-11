@@ -8,7 +8,9 @@ const h = content.hero;
   <div class="wrap hero__grid">
     <div class="hero__copy">
       <p class="eyebrow">{h.eyebrow}</p>
-      <h1 class="hero__title"><span>{h.title[0]}</span><span class="soft">{h.title[1]}</span></h1>
+      <h1 class="headline hero__title">{h.title.map((line, i) => (
+        <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
+      ))}</h1>
       <p class="hero__lede">{h.lede}</p>
       <div class="hero__actions">
         <StoreBadges />

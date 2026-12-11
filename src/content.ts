@@ -5,6 +5,12 @@ import { brand } from './brand';
 
 const n = brand.name;
 
+/** One sentence of the tagline, as two lines (broken after its comma). */
+const sentence = (i: number) => (brand.tagline.split(/(?<=\.)\s+/)[i] ?? '').split(/(?<=,)\s+/);
+
+/** One choice on the kitchen screen: selected (on), ready to make, or missing a few things. */
+type KitchenChoice = { label: string; on?: boolean; ready?: boolean; missing?: string[] };
+
 export const content = {
   seo: {
     title: `${n} — ${brand.tagline.replace(/\.$/, '')}`,
@@ -18,13 +24,118 @@ export const content = {
   cta: 'Get the app',
   hero: {
     eyebrow: 'Nutrition and kitchen coach',
-    /** The tagline is the headline, split into two lines at its comma. */
-    title: brand.tagline.split(/,\s*/).map((part, i, all) => (i < all.length - 1 ? `${part},` : part)),
+    /** The tagline's first sentence, broken after its comma. (The second opens the Tonight chapter.) */
+    title: sentence(0),
     lede: `Snap a plate and ${n} shows you exactly what is on it, explained in plain language.`,
     secondary: 'See how it works',
     tags: {
       scan: { label: 'Photo scan', text: 'One photo, full picture' },
       coach: { label: 'Coach', text: 'Advice, never guilt' },
+    },
+  },
+  /**
+   * Chapter: Tonight. The kitchen: photos of the fridge and pantry become a list of what you have, then recipes
+   * that fit your goal, then cooking step by step. Facts match the app (features/kitchen): up to 4 photos per
+   * scan; recipes use only what was found plus oil, salt, pepper and water; recipes are Pro; Free includes one
+   * kitchen scan a week.
+   */
+  tonight: {
+    /** The tagline's second sentence. */
+    title: sentence(1),
+    /**
+     * The three beats. Each is told a phrase at a time as the scroll plays it (the phrases read as one paragraph
+     * where everything is shown at once).
+     */
+    beats: [
+      {
+        title: 'Show it what you have.',
+        lines: ['Photograph your fridge and cupboards,', 'and every ingredient is accounted for.', 'Missed something? Fine-tune the list with a tap.'],
+      },
+      {
+        title: 'Perfect meals, without the guesswork.',
+        lines: ['Recipes built from the ingredients you have on hand', 'and fitted to your goals,', "whether you're chasing calories or craving comfort."],
+      },
+      {
+        title: "Cook with a chef's confidence.",
+        lines: ['Restaurant-worthy meals at home.', 'Guided walkthroughs with built-in timers that keep you on beat,', 'with each technique explained so you learn the craft, not just the recipe.'],
+      },
+    ],
+    note: 'Recipes are part of Pro. Free includes one kitchen scan a week.',
+    /**
+     * What the scan finds, photo by photo. `at` is the centre of the item in its photo (fractions of the photo's
+     * width and height), `size` its width there (a fraction of the photo's width). Facts from USDA data.
+     */
+    found: [
+      { key: 'feta', from: 'fridge', name: 'Feta', fact: '14 g protein per 100 g', at: [0.485, 0.318], size: 0.13 },
+      { key: 'eggs', from: 'fridge', name: 'Eggs', fact: '6 g protein each', at: [0.325, 0.305], size: 0.15 },
+      { key: 'lemon', from: 'fridge', name: 'Lemons', fact: '53 mg vitamin C per 100 g', at: [0.75, 0.435], size: 0.11 },
+      { key: 'spinach', from: 'fridge', name: 'Baby spinach', fact: 'Iron and folate', at: [0.49, 0.45], size: 0.14 },
+      { key: 'chicken', from: 'fridge', name: 'Chicken thighs', fact: '20 g protein per 100 g', at: [0.34, 0.47], size: 0.18 },
+      { key: 'parsley', from: 'fridge', name: 'Parsley', fact: 'Rich in vitamin K', at: [0.52, 0.6], size: 0.14 },
+      { key: 'tomatoes', from: 'fridge', name: 'Cherry tomatoes', fact: 'Vitamin C and lycopene', at: [0.32, 0.635], size: 0.17 },
+      { key: 'rice', from: 'pantry', name: 'Rice', fact: '80 g carbs per 100 g, dry', at: [0.293, 0.425], size: 0.11 },
+      { key: 'oil', from: 'pantry', name: 'Olive oil', fact: 'Mostly healthy fats', at: [0.508, 0.42], size: 0.065 },
+      { key: 'garlic', from: 'pantry', name: 'Garlic', fact: 'About 4 kcal a clove', at: [0.318, 0.79], size: 0.18 },
+    ],
+    /** The app's kitchen screen (features/kitchen/pantry_screen.dart). */
+    kitchen: {
+      title: 'Your kitchen',
+      count: ['food on hand', 'foods on hand'],
+      scanned: 'Scanned today',
+      rescan: 'Scan again',
+      add: 'Add something you have',
+      hint: 'Lemon, feta, rice...',
+      /** What the kitchen can make, as the app shows it after a scan (widgets/pantry_options_card.dart). */
+      ready: 'You have what you need',
+      needs: 'Needs',
+      haveThese: 'I have these',
+      options: [
+        {
+          title: 'Cuisine',
+          rows: [
+            { label: 'Any cuisine' },
+            { label: 'Mediterranean', ready: true, on: true },
+            { label: 'Indian', missing: ['cumin', 'ginger'] },
+          ] as KitchenChoice[],
+        },
+        {
+          title: 'Recipe style',
+          rows: [
+            { label: 'Fit my goal', on: true },
+            { label: 'Build muscle', ready: true },
+          ] as KitchenChoice[],
+        },
+      ],
+      recipeCounts: [2, 4, 6],
+      recipeCount: 4,
+      generate: 'Generate recipes',
+      cost: 'Uses 1 AI generation',
+    },
+    /** The app's recipe studio (features/kitchen/recipe_studio_screen.dart, widgets/recipe_studio_cards.dart). */
+    recipes: {
+      title: 'Recipe studio',
+      banner: { label: 'Recipe type and vibe', value: "Optimized for fit today's macros" },
+      heading: 'Chef recipes',
+      showAll: 'Show all',
+      filters: ['All (4)', 'High-Protein Power', 'Ultra-Fast', 'Comfort Classic'],
+      pick: 'Coach pick for right now',
+      rule: 'Only what you have, plus oil, salt, pepper and water.',
+      list: [
+        { name: 'Lemon chicken, tomatoes and feta on rice', category: 'High-Protein Power', time: 35, serves: 2, difficulty: 'Easy', kcal: 610, protein: 46, satiety: 86, goal: 'Close to half of today’s protein in one plate.', thumbs: ['chicken', 'lemon'] },
+        { name: 'Spinach, feta and tomato omelette', category: 'Ultra-Fast', time: 15, serves: 1, difficulty: 'Easy', kcal: 390, protein: 27, satiety: 74, goal: 'Quick and light, still filling.', thumbs: ['eggs', 'spinach'] },
+        { name: 'Garlic chicken rice bowl', category: 'Comfort Classic', time: 30, serves: 2, difficulty: 'Easy', kcal: 580, protein: 44, satiety: 81, goal: 'Steady energy for the evening.', thumbs: ['garlic', 'rice'] },
+      ],
+    },
+    cook: {
+      steps: [
+        'Season the chicken with salt, pepper and lemon zest.',
+        'Sear skin side down until golden, about 6 minutes.',
+        'Add the garlic and tomatoes. Cook until they blister.',
+        'Stir in the spinach until it just wilts.',
+        'Serve on the rice with feta, parsley and lemon.',
+      ],
+      done: 'Plated up',
+      logged: 'Added to today',
     },
   },
   stores: {
