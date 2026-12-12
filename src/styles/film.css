@@ -69,6 +69,34 @@
   }
 }
 
+/* ---------- The app's dish illustration ----------
+   What the app shows for a meal or recipe with no photo of its own (the app repo, lib/widgets/dish_sketch_artwork
+   .dart): an ink line drawing of the dish's kind on a soft tile. The drawing is a mask (--sketch), filled with the
+   theme's ink. */
+.sketch-art {
+  display: grid;
+  place-items: center;
+  border: 1px solid #c8dcce;
+  background: linear-gradient(135deg, #f3f8f4, #e5efe8);
+}
+
+.sketch-art i {
+  width: 80%;
+  height: 80%;
+  background: #1f3b2b;
+  mask: var(--sketch) center / contain no-repeat;
+  -webkit-mask: var(--sketch) center / contain no-repeat;
+}
+
+[data-theme='dark'] .sketch-art {
+  border-color: #333634;
+  background: linear-gradient(135deg, #282b29, #1f2120);
+}
+
+[data-theme='dark'] .sketch-art i {
+  background: #8fd9a3;
+}
+
 /* ---------- The app's screen parts ---------- */
 /* One screen of the app, filling the phone's screen below the status bar. */
 .tk {

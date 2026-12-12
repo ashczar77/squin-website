@@ -24,8 +24,13 @@ import eggs from '../assets/tonight/eggs.png';
 import rice from '../assets/tonight/rice.png';
 import oil from '../assets/tonight/oil.png';
 import garlic from '../assets/tonight/garlic.png';
+import poultry from '../assets/sketches/poultry.png';
+import eggsBreakfast from '../assets/sketches/eggs_breakfast.png';
+import riceBowl from '../assets/sketches/rice_grain_bowl.png';
 
 const t = content.tonight;
+// The app's dish illustrations, for recipes (which have no photo of their own until they are cooked).
+const sketches: Record<string, ImageMetadata> = { poultry, eggs_breakfast: eggsBreakfast, rice_grain_bowl: riceBowl };
 const cutouts: Record<string, ImageMetadata> = { chicken, spinach, feta, tomatoes, lemon, parsley, eggs, rice, oil, garlic };
 const photos = [
   { key: 'pantry', src: pantry, alt: 'An open cupboard with rice, pasta, olive oil, garlic and onions' },
@@ -139,11 +144,7 @@ const chevron = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4
                 </span>
               </div>
               <div class="tk__recipe-main">
-                <span class="tk__thumbs" aria-hidden="true">
-                  {i === 0
-                    ? <Picture src={dish} widths={[160]} sizes="64px" formats={['avif', 'webp']} alt="" />
-                    : r.thumbs.map((k) => <Picture src={cutouts[k]} widths={[96]} sizes="40px" formats={['avif', 'webp']} alt="" />)}
-                </span>
+                <span class="tk__thumbs sketch-art" aria-hidden="true" style={`--sketch: url(${sketches[r.sketch].src})`}><i></i></span>
                 <div>
                   <p class="tk__recipe-name">{r.name}</p>
                   <p class="tk__goal">{r.goal}</p>
@@ -656,34 +657,9 @@ const chevron = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4
 
   .tk__thumbs {
     flex: none;
-    display: flex;
     width: 13cqi;
     height: 13cqi;
-    align-items: center;
-    justify-content: center;
     border-radius: 50%;
-    overflow: hidden;
-    background: var(--wash);
-  }
-
-  .tk__thumbs :global(picture) {
-    display: contents;
-  }
-
-  .tk__thumbs :global(img) {
-    width: 7.4cqi;
-    height: 7.4cqi;
-    object-fit: contain;
-  }
-
-  .tk__thumbs :global(img + img) {
-    margin-left: -2.6cqi;
-  }
-
-  .tk__recipe--pick .tk__thumbs :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   .tk__recipe-name {

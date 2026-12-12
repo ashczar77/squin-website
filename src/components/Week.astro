@@ -19,10 +19,14 @@ import thu from '../assets/week/thu.jpg';
 import fri from '../assets/week/fri.jpg';
 import sat from '../assets/week/sat.jpg';
 import sun from '../assets/week/sun.jpg';
+import poultry from '../assets/sketches/poultry.png';
+import eggsBreakfast from '../assets/sketches/eggs_breakfast.png';
 
 const w = content.week;
 const c = w.config;
 const photos: Record<string, ImageMetadata> = { mon, tue, wed, thu, fri, sat, sun };
+// Planned meals have no photo of their own yet: the app shows its dish illustration.
+const sketches: Record<string, ImageMetadata> = { poultry, eggs_breakfast: eggsBreakfast };
 const items = w.grocery.aisles.flatMap((a) => a.items);
 const icon = {
   tune: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="13" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
@@ -161,7 +165,7 @@ const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
                   <span class="wk-meal__tag">{m.tag}</span>
                 </div>
                 <div class="wk-meal__main">
-                  <span class="wk-meal__art" aria-hidden="true"><Picture src={photos[m.photo]} widths={[120]} sizes="48px" formats={['avif', 'webp']} alt="" /></span>
+                  <span class="wk-meal__art sketch-art" aria-hidden="true" style={`--sketch: url(${sketches[m.sketch].src})`}><i></i></span>
                   <b>{m.title}</b>
                 </div>
                 <div class="wk-meal__foot">
@@ -730,6 +734,45 @@ const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
   }
 
   .wk-meal__top,
+  .wk-meal__foot {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqi;
+  }
+
+  .wk-meal__period {
+    font-size: 2.6cqi;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .wk-meal__tag {
+    margin-left: auto;
+    padding: 0.6cqi 2cqi;
+    border-radius: 2.4cqi;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 2.6cqi;
+    font-weight: 800;
+  }
+
+  .wk-meal__main {
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    font-size: 3.6cqi;
+    line-height: 1.2;
+  }
+
+  .wk-meal__art {
+    flex: none;
+    width: 11cqi;
+    height: 11cqi;
+    border-radius: 3.4cqi;
+  }
+
   .wk-meal__foot {
     display: flex;
     align-items: center;

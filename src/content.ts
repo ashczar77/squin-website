@@ -121,9 +121,9 @@ export const content = {
       pick: 'Coach pick for right now',
       rule: 'Only what you have, plus oil, salt, pepper and water.',
       list: [
-        { name: 'Lemon chicken, tomatoes and feta on rice', category: 'High-Protein Power', time: 35, serves: 2, difficulty: 'Easy', kcal: 610, protein: 46, satiety: 86, goal: 'Close to half of today’s protein in one plate.', thumbs: ['chicken', 'lemon'] },
-        { name: 'Spinach, feta and tomato omelette', category: 'Ultra-Fast', time: 15, serves: 1, difficulty: 'Easy', kcal: 390, protein: 27, satiety: 74, goal: 'Quick and light, still filling.', thumbs: ['eggs', 'spinach'] },
-        { name: 'Garlic chicken rice bowl', category: 'Comfort Classic', time: 30, serves: 2, difficulty: 'Easy', kcal: 580, protein: 44, satiety: 81, goal: 'Steady energy for the evening.', thumbs: ['garlic', 'rice'] },
+        { name: 'Lemon chicken, tomatoes and feta on rice', category: 'High-Protein Power', time: 35, serves: 2, difficulty: 'Easy', kcal: 610, protein: 46, satiety: 86, goal: 'Close to half of today’s protein in one plate.', sketch: 'poultry' },
+        { name: 'Spinach, feta and tomato omelette', category: 'Ultra-Fast', time: 15, serves: 1, difficulty: 'Easy', kcal: 390, protein: 27, satiety: 74, goal: 'Quick and light, still filling.', sketch: 'eggs_breakfast' },
+        { name: 'Garlic chicken rice bowl', category: 'Comfort Classic', time: 30, serves: 2, difficulty: 'Easy', kcal: 580, protein: 44, satiety: 81, goal: 'Steady energy for the evening.', sketch: 'rice_grain_bowl' },
       ],
     },
     cook: {
@@ -215,8 +215,8 @@ export const content = {
       week: 'This week',
       heading: 'Planned Plates',
       meals: [
-        { period: 'Lunch', title: 'Spinach and feta frittata', tag: 'Fast', time: 20, satiety: 78, photo: 'sat' },
-        { period: 'Dinner', title: 'Lemon chicken, tomatoes and feta on rice', tag: 'Batch cook', time: 35, satiety: 86, photo: 'mon' },
+        { period: 'Lunch', title: 'Spinach and feta frittata', tag: 'Fast', time: 20, satiety: 78, photo: 'sat', sketch: 'eggs_breakfast' },
+        { period: 'Dinner', title: 'Lemon chicken, tomatoes and feta on rice', tag: 'Batch cook', time: 35, satiety: 86, photo: 'mon', sketch: 'poultry' },
       ],
       add: 'Add to Today',
     },
