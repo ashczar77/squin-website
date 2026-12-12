@@ -4,6 +4,7 @@
  * large and settles like the others (src/lib/grow.ts).
  */
 import { content } from '../content';
+import Words from './Words.astro';
 const t = content.features;
 // Line icons, one per feature (24-unit square, drawn in the current colour).
 const icons: Record<string, string> = {
@@ -27,8 +28,8 @@ const icons: Record<string, string> = {
 ---
 <section class="features" id="features" aria-labelledby="features-title">
   <div class="wrap">
-    <h2 class="headline features__title" id="features-title" data-grow>{t.title.map((line, i) => (
-      <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
+    <h2 class="headline features__title" id="features-title" data-open>{t.title.map((line, i) => (
+      <span class:list={{ soft: i > 0 }}><Words text={line.replace(/[,.]$/, '')} /><i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
     ))}</h2>
     <ul class="features__grid">
       {t.items.map((f) => (

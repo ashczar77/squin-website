@@ -18,7 +18,7 @@ const max = 1.2;
 ---
 <section class="insights" id="insights" data-insights aria-labelledby="insights-title">
   <div class="wrap">
-    <h2 class="headline insights__title" id="insights-title" data-grow>{t.title.map((line, i) => (
+    <h2 class="headline insights__title" id="insights-title" data-open>{t.title.map((line, i) => (
       <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
     ))}</h2>
 

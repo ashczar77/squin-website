@@ -15,7 +15,7 @@ const start = 'pro';
 ---
 <section class="pricing" id="pricing" aria-labelledby="pricing-title" data-pricing data-billing="year">
   <div class="wrap">
-    <h2 class="headline pricing__title" id="pricing-title" data-grow>{t.title.map((line, i) => (
+    <h2 class="headline pricing__title" id="pricing-title" data-open>{t.title.map((line, i) => (
       <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
     ))}</h2>
 
@@ -63,9 +63,15 @@ const start = 'pro';
             {p.packs && <ul class="packs">
               {p.packs.map((k) => <li><span><b>{k.name}</b><small>{k.note}</small></span><b class="packs__price">{k.price}</b></li>)}
             </ul>}
-            <a class:list={['btn', 'plan-panel__cta', p.key === 'pro' ? 'btn--primary' : 'btn--ghost']} href="#get">
-              <span data-y>{p.cta.year}</span><span data-m>{p.cta.month}</span>
-            </a>
+            <div class="plan-panel__foot">
+              <a class:list={['btn', 'plan-panel__cta', p.key === 'pro' ? 'btn--primary' : 'btn--ghost']} href="#get">
+                <span data-y>{p.cta.year}</span><span data-m>{p.cta.month}</span>
+              </a>
+              <p class="plan-panel__terms">{(['year', 'month'] as const).map((b) => {
+                const [before, after] = p.terms[b].split('{date}');
+                return <span data-y={b === 'year' ? '' : undefined} data-m={b === 'month' ? '' : undefined}>{before}{after !== undefined && <><b data-trial-end>the end of your free week</b>{after}</>}</span>;
+              })}</p>
+            </div>
           </article>
         ))}
       </div>
@@ -76,12 +82,14 @@ const start = 'pro';
         <h3 class="headline pricing__sub">{t.compare.title.map((line, i) => (
           <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
         ))}</h3>
+        <div class="compare__groups">
+        {t.compare.groups.map((g) => (
         <table class="compare__table">
           <thead>
-            <tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Free</th><th scope="col"><span class="pro">Pro</span></th></tr>
+            <tr><th scope="col">{g.name}</th><th scope="col">Free</th><th scope="col"><span class="pro">Pro</span></th></tr>
           </thead>
           <tbody>
-            {t.compare.rows.map((r) => (
+            {g.rows.map((r) => (
               <tr>
                 <th scope="row">{r.label}</th>
                 {[r.free, r.pro].map((v, i) => (
@@ -95,6 +103,8 @@ const start = 'pro';
             ))}
           </tbody>
         </table>
+        ))}
+        </div>
       </div>
 
       <div class="trial">
@@ -374,13 +384,13 @@ const start = 'pro';
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 16px 0;
+    padding: 11px 0;
     border-bottom: 1px solid var(--line);
   }
 
   .packs li > span {
     display: grid;
-    gap: 3px;
+    gap: 1px;
   }
 
   .packs b {
@@ -508,11 +518,32 @@ const start = 'pro';
     height: 15px;
   }
 
-  .plan-panel__cta {
-    align-self: flex-start;
+  /* The button, and beside it what choosing it means: what you pay, and when. */
+  .plan-panel__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
     margin-top: auto;
+  }
+
+  .plan-panel__cta {
     padding-left: 28px;
     padding-right: 28px;
+  }
+
+  .plan-panel__terms {
+    flex: 1 1 14em;
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 550;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .plan-panel__terms b {
+    font-weight: 750;
+    color: var(--ink);
   }
 
   /* Side by side, then the trial. */
@@ -535,6 +566,14 @@ const start = 'pro';
     font-size: clamp(1.9rem, 2.9vw, 2.6rem);
   }
 
+  /* Two groups of rows, side by side when there is room. */
+  .compare__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0 clamp(28px, 3.6vw, 56px);
+  }
+
   .compare__table {
     width: 100%;
     border-collapse: collapse;
@@ -550,6 +589,11 @@ const start = 'pro';
 
   .compare__table tbody tr:last-child > * {
     border-bottom: 0;
+  }
+
+  .compare__table thead th:first-child {
+    text-align: left;
+    color: var(--ink);
   }
 
   .compare__table thead th {
@@ -578,8 +622,8 @@ const start = 'pro';
     color: var(--accent);
   }
 
-  /* The price row closes the table, a little heavier. */
-  .compare__table tbody tr:last-child > * {
+  /* The price row closes the side by side, a little heavier. */
+  .compare__table:last-child tbody tr:last-child > * {
     padding-top: 16px;
     color: var(--ink);
     font-weight: 800;
@@ -656,6 +700,16 @@ const start = 'pro';
     margin: 18px 0 0;
     font-size: 13px;
     color: var(--ink-3);
+  }
+
+  @media (max-width: 1000px) {
+    .compare__groups {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .compare__table + .compare__table thead th {
+      padding-top: 28px;
+    }
   }
 
   @media (max-width: 900px) {

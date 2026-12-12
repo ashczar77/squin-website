@@ -1,5 +1,6 @@
 ---
 import { content } from '../content';
+import Words from './Words.astro';
 import PhoneFilm from './PhoneFilm.astro';
 import StoreBadges from './StoreBadges.astro';
 const h = content.hero;
@@ -11,7 +12,7 @@ const h = content.hero;
       <h1 class="headline hero__title">{h.title.map((line, i) => (
         <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
       ))}</h1>
-      <p class="hero__lede">{h.lede}</p>
+      <p class="hero__lede"><Words text={h.lede} /></p>
       <div class="hero__actions">
         <StoreBadges />
       </div>

@@ -7,9 +7,9 @@
  *   film is showing brought sharp (sentences already read sit a little fainter than the ones still to come);
  * - one timeline, scrubbed across the section.
  * Each chapter adds its own film to `tl`, starting at `intro`, then calls `tell()` and `play()`.
- * Loop chapters, `loopChapter(section, build)`: the film plays by itself while the section is on screen, and
- * starts again when it ends (built fresh each run, from the current layout). `build(tl)` adds one run of the film
- * and calls `words(tl, times)` to bring each sentence sharp in time with it.
+ * Loop chapters, `loopChapter(section, build)`: the same opening, played by the scroll; then the film plays by
+ * itself while the section is on screen, and starts again when it ends (built fresh each run, from the current
+ * layout). `build(tl)` adds one run of the film. Their words are simply there to read.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -20,29 +20,10 @@ gsap.registerPlugin(ScrollTrigger);
 const INTRO = 1.1;
 
 export function chapter(section: HTMLElement) {
-  const q = (s: string) => section.querySelector<HTMLElement>(s)!;
   const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
 
   // ---- The opening.
-  const pin = q('.chapter__pin');
-  const title = q('[data-ch-title]');
-  const titleBox = q('.ch-titlebox');
-  const stage = q('[data-stage]');
-  const note = section.querySelector<HTMLElement>('[data-ch-note]');
-  // How far down the title must sit (at its opening size) to be centred in the view below the header.
-  const lift = () => {
-    const prev = title.style.getPropertyValue('--intro');
-    title.style.setProperty('--intro', '1');
-    const h = title.offsetHeight;
-    title.style.setProperty('--intro', prev);
-    const p = pin.getBoundingClientRect();
-    const top = parseFloat(getComputedStyle(pin).paddingTop);
-    const bottom = titleBox.getBoundingClientRect().bottom - p.top;
-    return (top + p.height) / 2 - (bottom - h / 2);
-  };
-  tl.fromTo(title, { '--intro': 1, y: lift }, { '--intro': 0, y: 0, duration: INTRO - 0.1, ease: 'power2.inOut' }, 0)
-    .fromTo(stage, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, INTRO - 0.55);
-  if (note) tl.fromTo(note, { opacity: 0 }, { opacity: 1, duration: 0.4 }, INTRO - 0.3);
+  const stage = opening(section, tl);
 
   // ---- The words.
   /**
@@ -63,6 +44,49 @@ export function chapter(section: HTMLElement) {
     });
 
   return { tl, intro: INTRO, stage, tell, play };
+}
+
+/**
+ * The opening, the same in every chapter: the title alone, large and centred in the view, settles into its place
+ * above the story while the stage comes in. Added to `tl` at 0; lasts INTRO. Returns the stage.
+ */
+function opening(section: HTMLElement, tl: ReturnType<typeof gsap.timeline>) {
+  const q = (s: string) => section.querySelector<HTMLElement>(s)!;
+  const pin = q('.chapter__pin');
+  const title = q('[data-ch-title]');
+  const titleBox = q('.ch-titlebox');
+  const stage = q('[data-stage]');
+  // Its opening size, no wider than the page: where the longest line would run off it, a little smaller.
+  const grid = q('.chapter__grid');
+  const fit = () => {
+    const prev = title.style.getPropertyValue('--intro');
+    title.style.removeProperty('--title-big');
+    title.style.setProperty('--intro', '1');
+    const big = parseFloat(getComputedStyle(title).fontSize);
+    const width = title.scrollWidth;
+    const cs = getComputedStyle(grid);
+    const room = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (width > room) title.style.setProperty('--title-big', `${(big * room * 0.98) / width}px`);
+    title.style.setProperty('--intro', prev);
+  };
+  fit();
+  ScrollTrigger.addEventListener('refreshInit', fit);
+  // Measured again once the fonts have arrived (the fallback font is narrower).
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  // How far down the title must sit (at its opening size) to be centred in the view below the header.
+  const lift = () => {
+    const prev = title.style.getPropertyValue('--intro');
+    title.style.setProperty('--intro', '1');
+    const h = title.offsetHeight;
+    title.style.setProperty('--intro', prev);
+    const p = pin.getBoundingClientRect();
+    const top = parseFloat(getComputedStyle(pin).paddingTop);
+    const bottom = titleBox.getBoundingClientRect().bottom - p.top;
+    return (top + p.height) / 2 - (bottom - h / 2);
+  };
+  tl.fromTo(title, { '--intro': 1, y: lift }, { '--intro': 0, y: 0, duration: INTRO - 0.1, ease: 'power2.inOut' }, 0)
+    .fromTo(stage, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, INTRO - 0.55);
+  return stage;
 }
 
 const sharp = { opacity: 1, filter: 'blur(0px)' };
@@ -103,14 +127,31 @@ export function words(section: HTMLElement, tl: ReturnType<typeof gsap.timeline>
 }
 
 /**
- * A loop chapter's player: builds one run of the film (`build`), plays it while the section is on screen, pauses
- * it off screen, and builds it again for each new run and whenever the layout changes size.
+ * A loop chapter's player. The opening is played by the scroll, as in every chapter (the section holds still for
+ * it); once the title has settled, the film plays by itself while the section is on screen, and starts again when
+ * it ends. `build` adds one run of the film; each run is built fresh (after the last is rewound, so every run starts
+ * from the page's own state), and again whenever the layout changes width.
  */
 export function loopChapter(section: HTMLElement, build: (tl: ReturnType<typeof gsap.timeline>) => void) {
+  // ---- The opening, played by the scroll; the words come in with the stage.
+  const open = gsap.timeline({ defaults: { ease: 'power2.out' } });
+  opening(section, open);
+  const text = section.querySelector<HTMLElement>('.chapter__beats');
+  if (text) open.fromTo(text, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, INTRO - 0.45);
+  ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 1,
+    animation: open,
+    invalidateOnRefresh: true,
+  });
+
+  // ---- The film.
   let tl: ReturnType<typeof gsap.timeline> | null = null;
-  let visible = false;
+  let playing = false;
   const run = () => {
-    tl?.kill();
+    tl?.progress(0).kill();
     const t = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' }, onComplete: () => run() });
     tl = t;
     build(t);
@@ -118,7 +159,7 @@ export function loopChapter(section: HTMLElement, build: (tl: ReturnType<typeof 
     // exact moment.
     section.dataset.filmLength = t.duration().toFixed(2);
     (section as HTMLElement & { film?: typeof t }).film = t;
-    if (visible) t.play();
+    if (playing) t.play();
   };
   // Rebuilt when the width changes. (Phones report a resize whenever their address bar grows or shrinks while
   // scrolling; the film's layout does not change with that, so it carries on.)
@@ -130,18 +171,18 @@ export function loopChapter(section: HTMLElement, build: (tl: ReturnType<typeof 
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(run, 200);
   }, { passive: true });
-  // On screen: tracked by the same scroll tracker as the scroll chapters (kept in step with the smooth scrolling),
-  // from when a quarter of the section is in view until less than a quarter is.
   run();
+  // From when the opening is all but done (the title settling) until less than a quarter of the section is in view.
+  // Each time it starts from the beginning; scrolled back into the opening, it waits at its first frame.
   ScrollTrigger.create({
     trigger: section,
-    start: 'top 75%',
+    start: 'bottom 115%',
     end: 'bottom 25%',
-    // Each time it comes into view it starts from the beginning, so the words and the film always open together.
     onToggle: (self) => {
-      visible = self.isActive;
-      if (visible) tl?.restart();
+      playing = self.isActive;
+      if (playing) tl?.restart();
       else tl?.pause();
     },
+    onLeaveBack: () => tl?.pause(0),
   });
 }

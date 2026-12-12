@@ -39,7 +39,7 @@ const photos = [
 const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 const chevron = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>';
 ---
-<Chapter id="kitchen" title={t.title} beats={t.beats} note={t.note} length="760vh" data-tonight>
+<Chapter id="kitchen" title={t.title} beats={t.beats} length="760vh" data-tonight>
   <!-- The two photos the app reads, as one group (they move together). -->
   <div class="tn-photos" data-photos>
     {photos.map((p) => (

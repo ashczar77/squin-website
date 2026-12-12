@@ -24,6 +24,10 @@ export function initPricing() {
   place();
   new ResizeObserver(place).observe(thumb.parentElement!);
 
+  // The yearly plan's terms name the day the free week ends, in the visitor's own date format.
+  const end = new Date(Date.now() + 7 * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  section.querySelectorAll('[data-trial-end]').forEach((el) => (el.textContent = end));
+
   // Plans: one chosen at a time; its panel shows.
   const rows = [...section.querySelectorAll<HTMLButtonElement>('[data-plan-pick]')];
   const panels = [...section.querySelectorAll<HTMLElement>('[data-plan-panel]')];

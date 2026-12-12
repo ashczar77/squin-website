@@ -60,7 +60,6 @@ export const content = {
         lines: ['Restaurant-worthy meals, made at home.', 'Guided steps and built-in timers keep you on beat.', 'Each technique is explained, so you learn the craft, not just the recipe.'],
       },
     ],
-    note: 'Recipes are part of Pro. Free includes one kitchen scan a week.',
     /**
      * What the scan finds, photo by photo. `at` is the centre of the item in its photo (fractions of the photo's
      * width and height), `size` its width there (a fraction of the photo's width). Facts from USDA data.
@@ -151,7 +150,6 @@ export const content = {
         lines: ['Choose your style, from quick assemblies to batch cooking.', "Choose what kind of food you'd like to eat.", 'Your week is planned in moments.'],
       },
     ],
-    note: 'Weekly plans are part of Pro. Free includes a one-day starter plan.',
     /** The planner's set-up sheet (planner_config_sheet.dart). */
     config: {
       title: 'Configure Meal Plan',
@@ -386,7 +384,7 @@ export const content = {
    * free and unlimited; recipes, guided cooking from them, and weekly plans are Pro; everything else is in both.
    */
   features: {
-    title: [`Everything ${n} does,`, 'in one place.'],
+    title: [`Everything in ${n},`, 'at a high level.'],
     items: [
       { icon: 'camera', title: 'Plate scan', text: 'One photo of your plate gives its calories, macros and micros.' },
       { icon: 'fullness', title: 'Fullness forecast', text: 'See how long a meal will keep you full before you eat it.' },
@@ -423,9 +421,10 @@ export const content = {
         price: { month: '$0', year: '$0' },
         per: { month: '', year: '' },
         tag: { month: 'No card needed', year: 'No card needed' },
-        text: 'Everything you need to understand your plate and log your day.',
-        features: ['Food search and barcode scans, unlimited', '3 plate scans a week', '1 kitchen scan a week', 'One-day starter meal plans', 'Daily log and 30-day insights', 'Coach briefs through the day'],
+        text: 'Free shows you what is on your plate and keeps a clear log of your day.',
+        features: ['3 plate scans a week', '1 kitchen scan a week', 'Food search and barcode scanner, unlimited', 'Fullness forecast and micronutrients', 'Daily log and personal targets', 'Thirty days of insights', 'Energy check-ins', 'Coach briefs through the day', 'One-day starter meal plans', 'Shopping list'],
         cta: { month: 'Get the app', year: 'Get the app' },
+        terms: { month: 'Free for good. No card needed.', year: 'Free for good. No card needed.' },
       },
       {
         key: 'pro',
@@ -435,8 +434,10 @@ export const content = {
         per: { month: 'a month', year: 'a year' },
         tag: { month: 'Cancel any time', year: '7 days free' },
         text: 'Pro turns your kitchen into recipes and plans your whole week around your goals.',
-        features: ['Everything in Free', '35 plate scans a week', '7 kitchen scans a week, up to 4 photos each', '40 AI generations a week', 'Recipes from your kitchen', 'Weekly meal plans with a shopping list', 'Guided cooking with timers', 'Coach weekly review'],
-        cta: { month: 'Get Pro', year: 'Try Pro free for 7 days' },
+        features: ['Everything in Free', '35 plate scans a week', '7 kitchen scans a week, up to 4 photos each', '40 AI generations a week', 'Recipe studio', 'Guided cooking', 'Meal planner for the whole week', 'Coach weekly review'],
+        cta: { month: 'Get Pro', year: 'Start your free week' },
+        /** {date} becomes the day the trial ends, in the visitor's own format (src/lib/pricing.ts). */
+        terms: { month: 'Billed monthly from today. The free trial comes with the yearly plan.', year: 'Pay $0 today, then $59.99 a year from {date}.' },
       },
       {
         key: 'packs',
@@ -453,31 +454,55 @@ export const content = {
           { name: '20 AI generations', note: 'On Pro. Yours to keep after Pro ends.', price: '$2.99' },
         ],
         cta: { month: 'Get the app', year: 'Get the app' },
+        terms: { month: 'Bought in the app, on top of your plan.', year: 'Bought in the app, on top of your plan.' },
       },
     ],
-    /** The paywall's comparison grid. A row's Pro value may follow the switch ({ month, year }). */
+    /**
+     * The paywall's comparison grid, every feature from the list above in two groups. A row's Pro value may follow
+     * the switch ({ month, year }).
+     */
     compare: {
       title: ['Free and Pro,', 'side by side.'],
-      rows: [
-        { label: 'Food search and barcode scanner', free: 'Unlimited', pro: 'Unlimited' },
-        { label: 'Daily log and insights', free: true, pro: true },
-        { label: 'Plate scans a week', free: '3', pro: '35' },
-        { label: 'Kitchen scans a week', free: '1', pro: '7' },
-        { label: 'Photos per kitchen scan', free: '1', pro: 'Up to 4' },
-        { label: 'AI generations a week', free: false, pro: '40' },
-        { label: 'Recipes from your kitchen', free: false, pro: true },
-        { label: 'Meal plans', free: 'One day', pro: 'Full week' },
-        { label: 'Coach weekly review', free: false, pro: true },
-        { label: 'Price', free: '$0', pro: { month: '$9.99 a month', year: '$59.99 a year' } },
+      groups: [
+        {
+          name: 'Every meal',
+          rows: [
+            { label: 'Plate scans a week', free: '3', pro: '35' },
+            { label: 'Fullness forecast', free: true, pro: true },
+            { label: 'Micronutrients', free: true, pro: true },
+            { label: 'Food search', free: 'Unlimited', pro: 'Unlimited' },
+            { label: 'Barcode scanner', free: 'Unlimited', pro: 'Unlimited' },
+            { label: 'Daily log', free: true, pro: true },
+            { label: 'Personal targets', free: true, pro: true },
+            { label: 'Dietary preferences', free: true, pro: true },
+            { label: 'Energy check-ins', free: true, pro: true },
+            { label: 'Insights', free: true, pro: true },
+          ],
+        },
+        {
+          name: 'Cook, plan and coach',
+          rows: [
+            { label: 'Kitchen scans a week', free: '1', pro: '7' },
+            { label: 'Photos per kitchen scan', free: '1', pro: 'Up to 4' },
+            { label: 'AI generations a week', free: false, pro: '40' },
+            { label: 'Recipe studio', free: false, pro: true },
+            { label: 'Guided cooking', free: false, pro: true },
+            { label: 'Meal planner', free: 'One day', pro: 'Full week' },
+            { label: 'Shopping list', free: true, pro: true },
+            { label: 'Coach briefs', free: true, pro: true },
+            { label: 'Coach weekly review', free: false, pro: true },
+            { label: 'Price', free: '$0', pro: { month: '$9.99 a month', year: '$59.99 a year' } },
+          ],
+        },
       ],
     },
     /** The yearly plan's free trial, day by day (trial_terms.dart: the reminder comes two days before the end). */
     trial: {
-      title: ['How the trial', 'works.'],
+      title: ['How the yearly', 'trial works.'],
       steps: [
-        { day: 'Today', text: 'Every Pro feature unlocks, free for seven days.' },
+        { day: 'Today', text: 'Pay $0. Every Pro feature unlocks for seven days.' },
         { day: 'Day 5', text: 'A reminder arrives two days before the trial ends.' },
-        { day: 'Day 7', text: 'The yearly plan begins. Cancel a day before, and you pay nothing.' },
+        { day: 'Day 7', text: 'The yearly plan begins at $59.99. Cancel a day before, and you pay nothing.' },
       ],
     },
     small: 'Prices in US dollars. Subscriptions renew until cancelled in your App Store or Google Play settings.',

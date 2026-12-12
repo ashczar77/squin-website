@@ -1,0 +1,10 @@
+---
+/**
+ * A line of copy with every mention of the product name set as the wordmark (Name.astro).
+ */
+import { brand } from '../brand';
+import Name from './Name.astro';
+interface Props { text: string }
+const parts = Astro.props.text.split(brand.name);
+---
+{parts.map((part, i) => <>{part}{i < parts.length - 1 && <Name />}</>)}

@@ -4,6 +4,7 @@
  * The header's "Get the app" button leads here.
  */
 import { content } from '../content';
+import Words from './Words.astro';
 import Leaf from './Leaf.astro';
 import StoreBadges from './StoreBadges.astro';
 const t = content.get;
@@ -12,7 +13,7 @@ const t = content.get;
   <div class="wrap get__inner">
     <span class="get__mark" aria-hidden="true"><Leaf class="get__leaf" /></span>
     <h2 class="headline get__title" id="get-title" data-grow>{t.title.map((line, i) => (
-      <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
+      <span class:list={{ soft: i > 0 }}><Words text={line.replace(/[,.]$/, '')} /><i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
     ))}</h2>
     <p class="get__text">{t.text}</p>
     <StoreBadges />

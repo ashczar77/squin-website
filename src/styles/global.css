@@ -478,6 +478,18 @@ button {
 
 /* A headline that opens large and settles as its section comes in (src/lib/grow.ts): its size runs from the opening
    size (--big, worked out from the page) down to its resting size (--rest, set by its section). */
+/* Opened like a chapter (src/lib/opening.ts): one line each, so the opening size can be fitted to the page. */
+[data-open] {
+  white-space: nowrap;
+}
+
+/* On a phone a long line may wrap; it then opens no larger than the page allows. */
+@media (max-width: 600px) {
+  [data-open] {
+    white-space: normal;
+  }
+}
+
 .js:not(.reduced-motion) [data-grow] {
   font-size: calc(var(--rest) + (var(--big, var(--rest)) - var(--rest)) * var(--intro, 0));
   white-space: nowrap;
@@ -787,4 +799,16 @@ html.lenis body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* The name in running text (Name.astro): the wordmark's face at the size of the words around it. */
+.name-mark {
+  font-family: 'Outfit Wordmark', var(--font);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.name-mark .wordmark__tittle {
+  color: var(--brand-green);
 }

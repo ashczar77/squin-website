@@ -1,0 +1,10 @@
+---
+/**
+ * The product name inside running text, set as the wordmark: lower case, Outfit Black, the dot of each i in the
+ * brand green (the same cut as Wordmark.astro, without the leaf or the full stop). It takes its size and its ink
+ * from the text around it. Read aloud, it is the name.
+ */
+import { brand } from '../brand';
+const letters = [...brand.name.toLowerCase()];
+---
+<span class="name-mark">{letters.map((c) => (c === 'i' || c === 'j' ? <span class="wordmark__i">{c}<span class="wordmark__tittle" aria-hidden="true">{c}</span></span> : c))}</span>
