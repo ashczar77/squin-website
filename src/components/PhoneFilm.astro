@@ -48,7 +48,8 @@ const f = content.film;
   .phone {
     position: relative;
     z-index: 2;
-    width: clamp(250px, 22vw, 296px);
+    /* As large as the first screen allows: up to 330px wide, never taller than the view below the header. */
+    width: min(clamp(250px, 24vw, 330px), (100svh - 150px) * 9 / 19.3);
     aspect-ratio: 9 / 19.3;
     padding: 10px;
     border-radius: 50px;

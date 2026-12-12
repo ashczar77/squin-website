@@ -12,7 +12,7 @@
  * out (the phone fills the stage); the screens tell it alone.
  */
 import { gsap } from 'gsap';
-import { loopChapter, words } from './chapter';
+import { loopChapter } from './chapter';
 import { phoneTaps } from './phone';
 
 export function initEveryday() {
@@ -210,13 +210,10 @@ export function initEveryday() {
     });
     lift(q('[data-ed-item="day"]'), q('.ed-day'), joins + 1.0, null);
 
-    // ---- The words, in time with the film. Then a pause on the finished day, and a soft hand-over to the next run.
-    words(section, tl, [[0, s2, s3]], null);
+    // ---- A pause on the finished day, and a soft hand-over to the next run.
     const end = joins + 3.4;
     tl.to([scene('today'), q('[data-ed-item="day"]')], { autoAlpha: 0, duration: 0.4 }, end)
       .to(screen, { filter: () => getComputedStyle(document.documentElement).getPropertyValue('--film-dim-off').trim(), duration: 0.4 }, end)
-      .to([q('[data-phrase="0-1"]'), q('[data-phrase="0-2"]')], { opacity: 0.3, filter: 'blur(2.5px)', duration: 0.4 }, end)
-      .to(q('[data-phrase="0-0"]'), { opacity: 1, filter: 'blur(0px)', duration: 0.4 }, end)
       .to({}, { duration: 0.2 });
   });
 }

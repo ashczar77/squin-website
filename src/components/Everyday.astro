@@ -37,7 +37,7 @@ const macroKeys = [
   { k: 'f', label: 'Fat' },
 ] as const;
 ---
-<Chapter id="every-day" title={e.title} beats={e.beats} loop symbol="lens" data-everyday>
+<Chapter id="every-day" title={e.title} beats={e.beats} loop data-everyday>
   <!-- What lifts out of the phone: each food with its numbers. -->
   <div class="ed-fly" aria-hidden="true">
     <!-- A frame with exactly the phone's place, size and 3D turn: what lifts out rises from inside it. -->
@@ -245,10 +245,22 @@ const macroKeys = [
 
 <style>
   /* The phone stands in full view throughout (this chapter's film is not scrolled), and at the hero phone's size
-     (its width there: clamp(250px, 22vw, 296px); the stage phone is 92% of the stage's height, 9 : 19.3). */
+     (its width there: clamp(250px, 24vw, 330px); the stage phone is 92% of the stage's height, 9 : 19.3). */
   :global([data-everyday] .chapter__stage) {
     --k: 1;
-    height: min(calc(clamp(250px, 22vw, 296px) * 19.3 / 9 / 0.92), 84svh);
+    height: min(calc(clamp(250px, 24vw, 330px) * 19.3 / 9 / 0.92), 84svh);
+  }
+
+  /* Its foods pop out over the phone (not beside it), so the phone stands in the middle of its column, glow behind. */
+  @media (min-width: 861px) {
+    :global([data-everyday] .ch-phone) {
+      right: auto;
+      left: calc(50% - 21.45cqh);
+    }
+
+    :global([data-everyday] .ch-backdrop) {
+      right: 50%;
+    }
   }
 
   @media (max-width: 860px) {

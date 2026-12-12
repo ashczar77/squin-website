@@ -33,7 +33,7 @@
   }
 }
 
-/* ---------- The hero's backdrop, behind every chapter's phone ----------
+/* ---------- The hero's glow, behind every chapter's phone ----------
    Centred on the phone: at the right of the stage on wide screens (the phone's centre is 21.7 stage-height units in
    from the right), in the middle on narrow ones. */
 .ch-backdrop {
@@ -61,11 +61,6 @@
   filter: blur(10px);
 }
 
-/* As large behind the phone as the plate is behind the hero's. */
-.ch-symbol {
-  width: 86cqh;
-  height: 86cqh;
-}
 
 @media (max-width: 860px) {
   .ch-backdrop {

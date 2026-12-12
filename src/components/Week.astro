@@ -41,7 +41,7 @@ const icon = {
 };
 const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
 ---
-<Chapter id="week" title={w.title} beats={w.beats} note={w.note} length="760vh" symbol="calendar" data-week>
+<Chapter id="week" title={w.title} beats={w.beats} note={w.note} length="760vh" data-week>
   <!-- The week, Monday to Sunday: each slot waits empty until its dinner lands in it. -->
   <ol class="wk-fan" aria-label="The planned week">
     {w.days.map((d, i) => (
@@ -215,9 +215,9 @@ const prepIcons = [icon.bulb, icon.bolt, icon.fridge];
   /* ---------- The week: seven slots fanned like a hand of cards, left of the phone ----------
      Placed from the phone (as Tonight's photos are), so the air between them is the same on every screen. */
   .wk-fan {
-    --u: min(1cqh, (100cqw - 52cqh) / 70);
+    --u: min(1cqh, (100cqw + 32px - 49cqh) / 70);
     position: absolute;
-    left: max(0px, calc(100% - 45.2cqh - 5cqh - 70 * var(--u)));
+    left: max(-32px, calc(100% - 45.2cqh - 3.6cqh - 70 * var(--u)));
     top: calc((100cqh - 86 * var(--u)) / 2);
     width: calc(70 * var(--u));
     height: calc(86 * var(--u));

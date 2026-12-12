@@ -441,22 +441,34 @@ button {
   padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 110px);
 }
 
+/* On wide screens the hero fills the first screen exactly (below the header), its words and phone centred in it:
+   no empty band above or below. */
+@media (min-width: 921px) {
+  .hero {
+    display: flex;
+    align-items: center;
+    /* The page starts below the header (73px), so the first screen is the view less that. */
+    min-height: calc(100svh - 73px);
+    padding: 20px 0 36px;
+  }
+}
+
 .hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(32px, 4vw, 56px);
 }
 
 .hero__copy {
   display: grid;
-  gap: 26px;
-  max-width: 640px;
+  gap: 28px;
 }
 
 .hero__title {
-  /* Sized so the longest line ("Every ingredient,", about 7.7em) fits the 640px column. */
-  font-size: clamp(2.5rem, 5.2vw, 4.9rem);
+  /* As large as the chapters' headlines, while the longest line ("Every ingredient,", about 7.7em) still fits the
+     column. */
+  font-size: clamp(2.5rem, 6.2vw, 5.55rem);
 }
 
 /* A headline that opens large and settles as its section comes in (src/lib/grow.ts): its size runs from the opening
@@ -502,7 +514,7 @@ button {
 .hero__lede {
   margin: 0;
   max-width: 30em;
-  font-size: clamp(17px, 1.5vw, 19px);
+  font-size: clamp(17px, 1.55vw, 21px);
   color: var(--ink-2);
 }
 
@@ -515,7 +527,6 @@ button {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 560px;
 }
 
 .hero__halo {
@@ -524,20 +535,6 @@ button {
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--glow), transparent 72%);
   filter: blur(10px);
-}
-
-.hero__ring {
-  position: absolute;
-  width: min(520px, 92%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--line-2);
-}
-
-.hero__ring--2 {
-  width: min(380px, 70%);
-  border-style: dashed;
-  opacity: 0.7;
 }
 
 @media (max-width: 920px) {

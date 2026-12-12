@@ -18,7 +18,7 @@ export const content = {
   },
   nav: [
     { label: 'How it works', href: '/#kitchen' },
-    { label: 'Features', href: '/#every-day' },
+    { label: 'Features', href: '/#features' },
     { label: 'Pricing', href: '/#pricing' },
   ],
   cta: 'Get the app',
@@ -380,6 +380,31 @@ export const content = {
       },
     },
     privacy: ['Never sold', 'Never used for ads', 'Deleted with your account'],
+  },
+  /**
+   * Every feature, one card each (before Free and Pro). Facts match the app: food search and barcode lookup are
+   * free and unlimited; recipes, guided cooking from them, and weekly plans are Pro; everything else is in both.
+   */
+  features: {
+    title: [`Everything ${n} does,`, 'in one place.'],
+    items: [
+      { icon: 'camera', title: 'Plate scan', text: 'One photo of your plate gives its calories, macros and micros.' },
+      { icon: 'fullness', title: 'Fullness forecast', text: 'See how long a meal will keep you full before you eat it.' },
+      { icon: 'micros', title: 'Micronutrients', text: 'Twelve vitamins, minerals and electrolytes, measured against your own daily needs.' },
+      { icon: 'search', title: 'Food search', text: 'Search verified food databases, and calories and macros appear as you type.', badge: 'Free' },
+      { icon: 'barcode', title: 'Barcode scanner', text: 'Scan any package to bring up its full nutrition label.', badge: 'Free' },
+      { icon: 'today', title: 'Daily log', text: 'Every meal adds to one clear view of your day.' },
+      { icon: 'fridge', title: 'Kitchen scan', text: 'Photograph your fridge and cupboards, and every ingredient is listed for you.' },
+      { icon: 'recipes', title: 'Recipe studio', text: 'Recipes built from what you have, fitted to your goals and favourite cuisines.', badge: 'Pro' },
+      { icon: 'timer', title: 'Guided cooking', text: 'Clear steps and built-in timers, each technique explained as you go.', badge: 'Pro' },
+      { icon: 'calendar', title: 'Meal planner', text: 'A whole week of meals, planned around how you like to cook.', badge: 'Pro' },
+      { icon: 'basket', title: 'Shopping list', text: 'Your plan writes its own list, minus what is already in your kitchen.' },
+      { icon: 'coach', title: 'Coach', text: 'Short briefs through the day, built from what you ate and how you felt.' },
+      { icon: 'chart', title: 'Insights', text: 'Thirty days of patterns, measured against your own targets.' },
+      { icon: 'pulse', title: 'Energy check-ins', text: 'Note how you felt after a meal, and see which plates keep you steady.' },
+      { icon: 'target', title: 'Personal targets', text: 'Calories and macros set for your body, your goal and your day.' },
+      { icon: 'shield', title: 'Dietary preferences', text: 'Set your diet and its boundaries once, and every suggestion respects them.' },
+    ],
   },
   /** Free and Pro, as the app's paywall compares them (paywall_benefits_card.dart; docs/PRICING_MODEL.md). */
   pricing: {

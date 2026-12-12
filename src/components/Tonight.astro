@@ -34,7 +34,7 @@ const photos = [
 const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 const chevron = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>';
 ---
-<Chapter id="kitchen" title={t.title} beats={t.beats} note={t.note} length="760vh" symbol="pot" data-tonight>
+<Chapter id="kitchen" title={t.title} beats={t.beats} note={t.note} length="760vh" data-tonight>
   <!-- The two photos the app reads, as one group (they move together). -->
   <div class="tn-photos" data-photos>
     {photos.map((p) => (
@@ -213,10 +213,10 @@ const chevron = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4
      never sliding away from it), so the gap holds. */
   .tn-photos {
     /* The photos' unit: the stage's height unit, or less where the stage is narrow, so they always fit beside the
-       phone (which is as large as the hero's). */
-    --u: min(1cqh, (100cqw - 52cqh) / 74);
+       phone (which is as large as the hero's). They may reach 32px into the space between the columns. */
+    --u: min(1cqh, (100cqw + 32px - 49cqh) / 74);
     position: absolute;
-    left: max(0px, calc(100% - 45.2cqh - 5cqh - 69.7 * var(--u)));
+    left: max(-32px, calc(100% - 45.2cqh - 3.6cqh - 69.7 * var(--u)));
     top: calc((100cqh - 86 * var(--u)) / 2);
     width: calc(74 * var(--u));
     height: calc(86 * var(--u));

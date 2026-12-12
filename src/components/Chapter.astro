@@ -6,13 +6,13 @@
  *   as the hero does. Its script drives the words in time with the film.
  * Otherwise the same for every chapter, so they look and move alike:
  * - (scroll) it opens on the title alone, as large as the screen allows, which settles above the story;
- * - the words, on the left, are read like a teleprompter: one beat at a time, the whole beat softly out of focus,
- *   the sentence the film is showing brought sharp (src/lib/chapter.ts plays this);
+ * - (scroll) the words, on the left, are read like a teleprompter: one beat at a time, the whole beat softly out of
+ *   focus, the sentence the film is showing brought sharp (src/lib/chapter.ts plays this); (loop) they are simply
+ *   there to read, since nothing is scrolled;
  * - the film, on the right (the slot), on a stage sized from its own height.
  * Without motion (or JavaScript) it is a plain section: the title, every beat in full, and the film's end state.
  */
 import '../styles/film.css';
-import Silhouette from './Silhouette.astro';
 
 interface Beat {
   /** Optional: a chapter told in one beat needs no heading of its own. */
@@ -30,11 +30,9 @@ interface Props {
   length?: string;
   /** Loop chapters: the film plays by itself while on screen; nothing is pinned. */
   loop?: boolean;
-  /** The line drawing behind the phone (as the plate behind the hero's): one of the app's symbols. */
-  symbol: 'pot' | 'calendar' | 'lens';
   [key: `data-${string}`]: string | boolean | undefined;
 }
-const { id, title, beats, note, length = '100vh', loop = false, symbol, ...rest } = Astro.props;
+const { id, title, beats, note, length = '100vh', loop = false, ...rest } = Astro.props;
 const numbered = beats.length > 1;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
@@ -76,8 +74,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
       <div class="chapter__col">
         <div class="chapter__stage" data-stage>
-          <!-- Behind the phone, as behind the hero's: a soft glow, and a large line drawing of this chapter's idea. -->
-          <div class="ch-backdrop" aria-hidden="true"><i class="ch-halo"></i><span class="ch-symbol"><Silhouette kind={symbol} /></span></div>
+          <!-- Behind the phone, as behind the hero's: a soft glow. -->
+          <div class="ch-backdrop" aria-hidden="true"><i class="ch-halo"></i></div>
           <slot />
         </div>
       </div>
@@ -89,6 +87,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* ---------- Layout ---------- */
   .chapter {
     position: relative;
+    /* The glow behind the phone may spread wider than the page; it is cut at the page's edges. (clip, not hidden:
+       the pinned view inside still holds still.) */
+    overflow-x: clip;
     background: var(--bg);
   }
 
@@ -118,7 +119,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .chapter__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     align-items: center;
     gap: clamp(24px, 4vw, 64px);
     width: 100%;
@@ -194,7 +195,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* With motion the list is still read out by screen readers, just not shown. */
-  :global(.js:not(.reduced-motion)) .chapter__beats {
+  :global(.js:not(.reduced-motion)) .chapter--scroll .chapter__beats {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -208,9 +209,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: none;
   }
 
-  :global(.js:not(.reduced-motion)) .ch-story {
+  :global(.js:not(.reduced-motion)) .chapter--scroll .ch-story {
     display: grid;
     margin-top: 10cqi;
+  }
+
+  /* A loop chapter is read, not scrolled through: its words are simply there, in the story's own type. */
+  .chapter--loop .chapter__beats {
+    margin-top: 6cqi;
+  }
+
+  .chapter--loop .chapter__beat p {
+    max-width: 30em;
+    font-size: 4.6cqi;
+    font-weight: 550;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--ink-2);
   }
 
   /* Three tiers, each in its own voice: the hollow step number, the heading in the serif italic, the words in
