@@ -1,0 +1,172 @@
+---
+/**
+ * The kitchen: one fridge photo, what the app's scanner found in it, and the recipes it wrote from only those
+ * ingredients. Both are real answers from the app (content.ts, kitchen).
+ */
+import { Image } from 'astro:assets';
+import { content } from '../content';
+import Words from './Words.astro';
+import fridge from '../assets/tonight/fridge.jpg';
+const t = content.kitchen;
+---
+<section class="section kitchen" id="kitchen" aria-labelledby="kitchen-title">
+  <div class="wrap kitchen__grid">
+    <figure class="kitchen__photo pins">
+      <Image src={fridge} alt={t.alt} widths={[420, 640, 900]} sizes="(max-width: 920px) 92vw, 480px" class="kitchen__img" />
+      {t.found.map((f, i) => (
+        <span class:list={['pin', { 'pin--flip': 'flip' in f && f.flip }]} style={`--x: ${f.at[0]}%; --y: ${f.at[1]}%; --i: ${i}`}>
+          <span class="pin__dot" aria-hidden="true"></span>
+          <span class="pin__label"><b>{f.name}</b></span>
+        </span>
+      ))}
+      <figcaption class="kitchen__count"><b>{t.foundCount}</b> {t.foundNote}</figcaption>
+    </figure>
+
+    <div class="kitchen__copy">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 class="headline settle kitchen__title" id="kitchen-title">{t.title}</h2>
+      <p class="section__lede"><Words text={t.lede} /></p>
+
+      <h3 class="kitchen__label">{t.recipesLabel} <span class="pro">Pro</span></h3>
+      <ol class="recipes">
+        {t.recipes.map((r) => (
+          <li class="recipe rise">
+            <span class="recipe__title">{r.title}</span>
+            <span class="recipe__meta">{r.minutes} min, serves {r.serves}</span>
+            <span class="recipe__kcal">{r.kcal} kcal<small>{r.protein} g protein {t.perServing}</small></span>
+          </li>
+        ))}
+      </ol>
+      <p class="kitchen__scans">{t.scans}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kitchen__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(36px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .kitchen__photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 896 / 1200;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .kitchen__photo :global(.kitchen__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .kitchen__count {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #14241b;
+    font-size: 15px;
+    box-shadow: 0 10px 30px rgba(20, 36, 27, 0.2);
+  }
+
+  .kitchen__count b {
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+
+  .kitchen__title {
+    --rest: clamp(2.6rem, 5.4vw, 4.6rem);
+    margin-top: 16px;
+  }
+
+  .kitchen__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 34px 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .recipes {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recipe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title kcal' 'meta kcal';
+    column-gap: 16px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .recipe__title {
+    grid-area: title;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .recipe__meta {
+    grid-area: meta;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .recipe__kcal {
+    grid-area: kcal;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+  }
+
+  .recipe__kcal small {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .kitchen__scans {
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 920px) {
+    .kitchen__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kitchen__photo {
+      max-width: 460px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .pin:nth-of-type(n + 6) {
+      display: none;
+    }
+  }
+</style>

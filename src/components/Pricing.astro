@@ -1,785 +1,227 @@
 ---
 /**
- * Pricing, as the app's own paywall presents it: a Monthly / Yearly switch; the plans as a list to choose from, the
- * chosen one told in full beside it; then Free and Pro side by side, and the free trial day by day.
- * Prices and limits from docs/PRICING_MODEL.md (in the app repo); the words in content.ts; the switching in
- * src/lib/pricing.ts. Without script the page shows Pro, yearly.
+ * Free and Pro as a nutrition facts label: the allowances per week, the price as the last line. This is the one
+ * place the site says what is Free and what is Pro; every other section shows everything. Numbers: content.ts.
  */
 import { content } from '../content';
+import Words from './Words.astro';
 const t = content.pricing;
-const check = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const dash = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 10h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-type Billed = string | { month: string; year: string };
-const both = (v: Billed) => (typeof v === 'string' ? { month: v, year: v } : v);
-const start = 'pro';
 ---
-<section class="pricing" id="pricing" aria-labelledby="pricing-title" data-pricing data-billing="year">
-  <div class="wrap">
-    <h2 class="headline pricing__title" id="pricing-title" data-open>{t.title.map((line, i) => (
-      <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
-    ))}</h2>
-
-    <div class="pricing__bar">
-      <p class="pricing__lede">{t.lede}</p>
-      <div class="billing" role="group" aria-label="Billing">
-        <button type="button" class="billing__opt" data-billing-pick="month" aria-pressed="false">{t.billing.month}</button>
-        <button type="button" class="billing__opt" data-billing-pick="year" aria-pressed="true">{t.billing.year}<span class="billing__save">{t.billing.save}</span></button>
-        <i class="billing__thumb" aria-hidden="true"></i>
+<section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="wrap pricing__grid">
+    <div class="pricing__copy">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 class="headline settle pricing__title" id="pricing-title">{t.title}</h2>
+      <p class="section__lede"><Words text={t.lede} /></p>
+      <div class="pricing__actions">
+        <a class="btn btn--ghost" href="/#get">{t.free}</a>
+        <a class="btn btn--primary" href="/#get">{t.trial}</a>
       </div>
+      <p class="pricing__fine">{t.trialNote}</p>
     </div>
 
-    <div class="pricing__pick">
-      <div class="plans" role="radiogroup" aria-label="Plans">
-        {t.plans.map((p) => (
-          <button type="button" role="radio" class:list={['plan-row', `plan-row--${p.key}`]} data-plan-pick={p.key} aria-checked={p.key === start ? 'true' : 'false'} aria-controls={`plan-${p.key}`}>
-            <span class="plan-row__dot" aria-hidden="true"></span>
-            <span class="plan-row__name">
-              <small>{p.kicker}</small>
-              <b>{p.name}</b>
-              <span class="plan-row__tag"><span data-y>{p.tag.year}</span><span data-m>{p.tag.month}</span></span>
-            </span>
-            <span class="plan-row__price">
-              <b><span data-y>{p.price.year}</span><span data-m>{p.price.month}</span></b>
-              {p.per.year && <small><span data-y>{p.per.year}</span><span data-m>{p.per.month}</span></small>}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div class="plan-panels">
-        {t.plans.map((p) => (
-          <article class:list={['plan-panel', `plan-panel--${p.key}`]} id={`plan-${p.key}`} data-plan-panel={p.key} aria-hidden={p.key === start ? undefined : 'true'} inert={p.key !== start}>
-            <div class="plan-panel__head">
-              <h3 class="plan-panel__name">{p.key === 'pro' ? <span class="pro plan-panel__pro">{p.name}</span> : <span class="plan-panel__chip">{p.name}</span>}</h3>
-              <p class="plan-panel__price">
-                <b><span data-y>{p.price.year}</span><span data-m>{p.price.month}</span></b>
-                {p.per.year && <span><span data-y>{p.per.year}</span><span data-m>{p.per.month}</span></span>}
-              </p>
-            </div>
-            <p class="plan-panel__text">{p.text}</p>
-            {p.features.length > 0 && <ul class="plan-panel__list">
-              {p.features.map((f) => <li><span class="tick"><Fragment set:html={check} /></span>{f}</li>)}
-            </ul>}
-            {p.packs && <ul class="packs">
-              {p.packs.map((k) => <li><span><b>{k.name}</b><small>{k.note}</small></span><b class="packs__price">{k.price}</b></li>)}
-            </ul>}
-            <div class="plan-panel__foot">
-              <a class:list={['btn', 'plan-panel__cta', p.key === 'pro' ? 'btn--primary' : 'btn--ghost']} href="#get">
-                <span data-y>{p.cta.year}</span><span data-m>{p.cta.month}</span>
-              </a>
-              <p class="plan-panel__terms">{(['year', 'month'] as const).map((b) => {
-                const [before, after] = p.terms[b].split('{date}');
-                return <span data-y={b === 'year' ? '' : undefined} data-m={b === 'month' ? '' : undefined}>{before}{after !== undefined && <><b data-trial-end>the end of your free week</b>{after}</>}</span>;
-              })}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-
-    <div class="pricing__more">
-      <div class="compare">
-        <h3 class="headline pricing__sub">{t.compare.title.map((line, i) => (
-          <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
-        ))}</h3>
-        <div class="compare__groups">
-        {t.compare.groups.map((g) => (
-        <table class="compare__table">
-          <thead>
-            <tr><th scope="col">{g.name}</th><th scope="col">Free</th><th scope="col"><span class="pro">Pro</span></th></tr>
-          </thead>
-          <tbody>
-            {g.rows.map((r) => (
-              <tr>
-                <th scope="row">{r.label}</th>
-                {[r.free, r.pro].map((v, i) => (
-                  <td class:list={{ 'is-pro': i === 1 }}>
-                    {v === true ? <span class="tick"><Fragment set:html={check} /><span class="sr-only">Included</span></span>
-                      : v === false ? <span class="tick tick--no"><Fragment set:html={dash} /><span class="sr-only">Not included</span></span>
-                      : <><span data-y>{both(v as Billed).year}</span><span data-m>{both(v as Billed).month}</span></>}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        ))}
-        </div>
-      </div>
-
-      <div class="trial">
-        <h3 class="headline pricing__sub">{t.trial.title.map((line, i) => (
-          <span class:list={{ soft: i > 0 }}>{line.replace(/[,.]$/, '')}<i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
-        ))}</h3>
-        <ol class="trial__steps">
-          {t.trial.steps.map((s, i) => (
-            <li class="trial__step" data-trial-step>
-              <span class="trial__dot" aria-hidden="true">{i + 1}</span>
-              <b>{s.day}</b>
-              <p>{s.text}</p>
-            </li>
+    <div class="label rise">
+      <p class="label__name"><Words text={t.label} /></p>
+      <p class="label__serving">Serving size <b>{t.serving}</b>, {t.servingNote}</p>
+      <table class="label__table">
+        <caption class="sr-only">Free and Pro, per week</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.head[0]}</th>
+            <th scope="col">{t.head[1]}</th>
+            <th scope="col">{t.head[2]}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map(([label, note, free, pro]) => (
+            <tr>
+              <th scope="row"><b>{label}</b>{note && <small>{note}</small>}</th>
+              <td>{free}</td>
+              <td class="label__pro">{pro}</td>
+            </tr>
           ))}
-        </ol>
-      </div>
+        </tbody>
+        <tfoot>
+          <tr class="label__price">
+            <th scope="row">{t.price.label}</th>
+            <td>{t.price.free}</td>
+            <td class="label__pro">{t.price.pro}</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="label__per">{t.price.proNote}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="label__packs">{t.packs}</p>
+      <p class="label__ingredients"><b>Ingredients:</b> {t.ingredients}</p>
     </div>
-
-    <p class="pricing__small">{t.small}</p>
   </div>
 </section>
 
 <style>
-  .pricing {
-    padding: clamp(48px, 5vw, 80px) 0 clamp(32px, 3.5vw, 48px);
-    background: var(--bg);
+  .pricing__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(36px, 5vw, 80px);
+    align-items: center;
   }
 
-  /* The same headline as every chapter: its resting size matches theirs; it opens larger (src/lib/grow.ts). */
   .pricing__title {
-    --rest: clamp(2.8rem, 6.4vw, 5.6rem);
-    font-size: var(--rest);
+    --rest: clamp(2.6rem, 5.6vw, 4.8rem);
+    margin-top: 16px;
   }
 
-  /* Monthly or yearly: the parts that differ carry both, and the section shows one. */
-  .pricing[data-billing='year'] [data-m],
-  .pricing[data-billing='month'] [data-y] {
-    display: none;
-  }
-
-  .pricing__bar {
+  .pricing__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px 32px;
-    margin-top: clamp(18px, 2vw, 28px);
-  }
-
-  .pricing__lede {
-    max-width: 34em;
-    margin: 0;
-    font-size: clamp(17px, 1.5vw, 20px);
-    font-weight: 550;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-
-  /* The switch: two options on a track, a thumb sliding under the chosen one. */
-  .billing {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: auto auto;
-    padding: 5px;
-    border-radius: 99px;
-    background: var(--card);
-    border: 1px solid var(--line);
-  }
-
-  .billing__opt {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 42px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: 99px;
-    background: none;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: color 0.3s var(--ease);
-  }
-
-  .billing__opt[aria-pressed='true'] {
-    color: var(--accent-ink);
-  }
-
-  .billing__save {
-    padding: 2px 8px;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 800;
-    transition: background-color 0.3s, color 0.3s;
-  }
-
-  .billing__opt[aria-pressed='true'] .billing__save {
-    background: color-mix(in srgb, var(--accent-ink) 18%, transparent);
-    color: var(--accent-ink);
-  }
-
-  .billing__thumb {
-    position: absolute;
-    top: 5px;
-    bottom: 5px;
-    left: var(--x, 50%);
-    width: var(--w, calc(50% - 5px));
-    border-radius: 99px;
-    background: var(--accent);
-    transition: left 0.4s var(--ease), width 0.4s var(--ease);
-  }
-
-  /* The plans to choose from, and the chosen one in full. */
-  .pricing__pick {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(14px, 1.6vw, 24px);
-    margin-top: clamp(24px, 2.6vw, 36px);
-  }
-
-  /* The rows share the panel's height between them. */
-  .plans {
-    display: grid;
-    grid-auto-rows: 1fr;
-    gap: clamp(10px, 1vw, 14px);
-  }
-
-  /* The panels share one cell, so the tallest sets the height and choosing never moves the page. */
-  .plan-panels {
-    display: grid;
-  }
-
-  .plan-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 16px;
-    width: 100%;
-    padding: clamp(18px, 1.8vw, 24px);
-    border-radius: 22px;
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.35s var(--ease), border-color 0.35s, color 0.35s, transform 0.25s var(--ease);
-  }
-
-  .plan-row:hover {
-    border-color: var(--line-2);
-  }
-
-  .plan-row:active {
-    transform: scale(0.985);
-  }
-
-  .plan-row[aria-checked='true'] {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-    box-shadow: 0 24px 50px -30px var(--glow), 0 18px 40px -28px rgba(20, 36, 27, 0.5);
-  }
-
-  .plan-row__dot {
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid var(--line-2);
-    transition: border-color 0.3s;
-  }
-
-  .plan-row__dot::after {
-    content: '';
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: currentColor;
-    transform: scale(0);
-    transition: transform 0.35s var(--ease);
-  }
-
-  .plan-row[aria-checked='true'] .plan-row__dot {
-    border-color: currentColor;
-  }
-
-  .plan-row[aria-checked='true'] .plan-row__dot::after {
-    transform: scale(1);
-  }
-
-  .plan-row__name {
-    display: grid;
-    justify-items: start;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .plan-row small {
-    font-size: 12.5px;
-    font-weight: 650;
-    opacity: 0.72;
-  }
-
-  .plan-row__name b {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-  }
-
-  .plan-row__tag {
-    margin-top: 6px;
-    padding: 3px 10px;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 750;
-  }
-
-  .plan-row[aria-checked='true'] .plan-row__tag {
-    background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
-    color: var(--accent-ink);
-  }
-
-  .plan-row__price {
-    display: grid;
-    justify-items: end;
-    gap: 2px;
-  }
-
-  .plan-row__price b {
-    font-size: clamp(1.6rem, 2.3vw, 2rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1;
-  }
-
-  .plan-panel {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    container-type: inline-size;
-    padding: clamp(22px, 2.4vw, 34px);
-    border-radius: 26px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    grid-area: 1 / 1;
-    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), visibility 0.45s;
-  }
-
-  .plan-panel[aria-hidden='true'] {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  /* The packs: each a line with its price, like a menu. */
-  .packs {
-    display: grid;
-    margin: clamp(18px, 1.8vw, 24px) 0 clamp(22px, 2.2vw, 30px);
-    padding: 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
-  }
-
-  .packs li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .packs li > span {
-    display: grid;
-    gap: 1px;
-  }
-
-  .packs b {
-    font-size: 17px;
-    font-weight: 750;
-  }
-
-  .packs small {
-    font-size: 14px;
-    font-weight: 550;
-    color: var(--ink-2);
-  }
-
-  .packs .packs__price {
-    font-size: clamp(1.4rem, 2vw, 1.7rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-
-  .plan-panel__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .plan-panel__name {
-    margin: 0;
-    font-size: 15px;
-  }
-
-  .plan-panel__pro {
-    padding: 5px 14px;
-    font-size: 13px;
-  }
-
-  .plan-panel__chip {
-    display: inline-block;
-    padding: 5px 14px;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .plan-panel__price {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink-3);
-  }
-
-  .plan-panel__price b {
-    font-size: clamp(2rem, 3vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    color: var(--ink);
-  }
-
-  .plan-panel__text {
-    margin: clamp(14px, 1.4vw, 20px) 0 0;
-    font-size: clamp(17px, 1.5vw, 19px);
-    font-weight: 600;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .plan-panel__list {
-    display: grid;
     gap: 12px;
-    margin: clamp(18px, 1.8vw, 24px) 0 clamp(22px, 2.2vw, 30px);
-    padding: clamp(18px, 1.8vw, 24px) 0 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
+    margin-top: 30px;
   }
 
-  /* When the panel is wide, the list runs in two columns. */
-  @container (min-width: 540px) {
-    .plan-panel__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 24px;
-    }
-  }
-
-  .plan-panel__list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    font-size: 15px;
-    font-weight: 550;
-    line-height: 1.4;
-  }
-
-  .tick {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    color: var(--accent);
-  }
-
-  .plan-panel--pro .tick,
-  .is-pro .tick:not(.tick--no) {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .tick--no {
-    background: none;
-    color: var(--ink-3);
-  }
-
-  .tick :global(svg) {
-    width: 15px;
-    height: 15px;
-  }
-
-  /* The button, and beside it what choosing it means: what you pay, and when. */
-  .plan-panel__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 18px;
-    margin-top: auto;
-  }
-
-  .plan-panel__cta {
-    padding-left: 28px;
-    padding-right: 28px;
-  }
-
-  .plan-panel__terms {
-    flex: 1 1 14em;
-    margin: 0;
-    font-size: 14.5px;
-    font-weight: 550;
-    line-height: 1.45;
+  .pricing__fine {
+    margin: 14px 0 0;
+    max-width: 30em;
+    font-size: 14px;
     color: var(--ink-2);
   }
 
-  .plan-panel__terms b {
-    font-weight: 750;
-    color: var(--ink);
+  /* The label is black on white in both themes, like the real thing. */
+  .label {
+    padding: 18px 22px 20px;
+    border: 3px solid #14241b;
+    background: #ffffff;
+    color: #14241b;
   }
 
-  /* Side by side, then the trial. */
-  .pricing__more {
-    display: grid;
-    gap: clamp(14px, 1.6vw, 24px);
-    margin-top: clamp(14px, 1.6vw, 24px);
+  .label__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(40px, 4.6vw, 60px);
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
-  .compare,
-  .trial {
-    padding: clamp(22px, 2.4vw, 34px);
-    border-radius: 26px;
-    background: var(--card);
-    border: 1px solid var(--line);
+  .label__name :global(.name-mark) {
+    font-family: inherit;
   }
 
-  .pricing__sub {
-    margin: 0 0 clamp(18px, 2vw, 28px);
-    font-size: clamp(1.9rem, 2.9vw, 2.6rem);
+  .label__serving {
+    margin: 6px 0 0;
+    padding-bottom: 8px;
+    border-bottom: 12px solid #14241b;
+    font-size: 16px;
   }
 
-  /* Two groups of rows, side by side when there is room. */
-  .compare__groups {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 0 clamp(28px, 3.6vw, 56px);
-  }
-
-  .compare__table {
+  .label__table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 15px;
+    font-size: 17px;
   }
 
-  .compare__table th,
-  .compare__table td {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-    text-align: center;
+  .label__table th,
+  .label__table td {
+    padding: 10px 0;
+    border-bottom: 1px solid #14241b;
+    text-align: right;
+    vertical-align: baseline;
   }
 
-  .compare__table tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-
-  .compare__table thead th:first-child {
+  .label__table th[scope='row'] {
     text-align: left;
-    color: var(--ink);
+    font-weight: 400;
   }
 
-  .compare__table thead th {
-    padding-top: 0;
-    font-size: 13px;
+  .label__table th small {
+    margin-left: 6px;
+    font-size: 14px;
+    color: #45584c;
+  }
+
+  .label__table thead th {
+    padding: 8px 0 6px;
+    border-bottom: 4px solid #14241b;
+    font-size: 14px;
     font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-3);
   }
 
-  .compare__table tbody th {
-    padding-right: 12px;
+  .label__table thead th:first-child {
     text-align: left;
-    font-weight: 550;
-    color: var(--ink-2);
   }
 
-  .compare__table td {
-    width: 22%;
-    font-weight: 700;
+  .label__table td {
+    width: 96px;
+    padding-left: 12px;
     white-space: nowrap;
   }
 
-  .compare__table td.is-pro {
-    color: var(--accent);
-  }
-
-  /* The price row closes the side by side, a little heavier. */
-  .compare__table:last-child tbody tr:last-child > * {
-    padding-top: 16px;
-    color: var(--ink);
+  .label__pro {
     font-weight: 800;
   }
 
-  /* The trial: its title beside three days along a line, each a numbered dot, the day, one sentence. */
-  .trial {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    align-items: center;
-    gap: 24px clamp(24px, 3vw, 48px);
+  .label__table tbody tr:last-child th,
+  .label__table tbody tr:last-child td {
+    border-bottom: 12px solid #14241b;
   }
 
-  .trial .pricing__sub {
-    margin: 0;
+  .label__price th,
+  .label__price td {
+    padding-top: 12px;
+    border-bottom: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 26px;
   }
 
-  .trial__steps {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .label__price th[scope='row'] {
+    font-weight: 900;
+    font-size: 30px;
   }
 
-  .trial__steps::before {
-    content: '';
-    position: absolute;
-    top: 17px;
-    left: 18px;
-    right: calc((100% - 48px) / 3 - 18px);
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
-  }
-
-  .trial__step {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 6px;
-  }
-
-  .trial__dot {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    margin-bottom: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--accent-ink);
+  .label__per {
+    padding-top: 0;
     font-size: 14px;
-    font-weight: 800;
-    box-shadow: 0 0 0 6px var(--card);
+    color: #45584c;
   }
 
-  .trial__step b {
-    font-size: 18px;
-    font-weight: 800;
-  }
-
-  .trial__step p {
-    margin: 0;
-    font-size: 15.5px;
-    font-weight: 550;
+  .label__packs {
+    margin: 12px 0 0;
+    font-size: 14px;
     line-height: 1.5;
-    color: var(--ink-2);
   }
 
-  .pricing__small {
-    margin: 18px 0 0;
-    font-size: 13px;
-    color: var(--ink-3);
+  .label__ingredients {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #45584c;
   }
 
-  @media (max-width: 1000px) {
-    .compare__groups {
+  @media (max-width: 960px) {
+    .pricing__grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .compare__table + .compare__table thead th {
-      padding-top: 28px;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .pricing__pick,
-    .trial {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* On a phone the trial runs down a line instead of across. */
-  @media (max-width: 620px) {
-    .trial__steps {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-    }
-
-    /* Down the page, each day joins the next, so the line ends at the last day. */
-    .trial__steps::before {
-      display: none;
-    }
-
-    .trial__step:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      left: 17px;
-      top: 36px;
-      bottom: -20px;
-      width: 2px;
-      background: color-mix(in srgb, var(--accent) 55%, transparent);
-    }
-
-    .trial__step {
-      grid-template-columns: 36px minmax(0, 1fr);
-      column-gap: 16px;
-      row-gap: 0;
-    }
-
-    .trial__dot {
-      grid-row: span 2;
-      margin: 0;
-    }
-
-    .trial__step b {
-      line-height: 36px;
     }
   }
 
   @media (max-width: 520px) {
-    .billing {
-      width: 100%;
-      grid-template-columns: 1fr 1fr;
+    .label {
+      padding: 14px 14px 16px;
     }
 
-    .plan-row {
-      gap: 12px;
+    .label__table {
+      font-size: 15px;
     }
 
-    .compare__table {
-      font-size: 14px;
-    }
-
-    .compare__table td {
-      width: auto;
+    .label__table td {
+      width: 78px;
       padding-left: 10px;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .plan-panel {
-      transition: none;
+    .label__table th small {
+      display: block;
+      margin: 2px 0 0;
     }
   }
 </style>

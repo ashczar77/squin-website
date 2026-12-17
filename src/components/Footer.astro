@@ -10,6 +10,7 @@ const year = new Date().getFullYear();
       <div class="footer__brand">
         <Wordmark />
         <p>{brand.description}</p>
+        <p class="footer__quiet">{content.footer.quiet}</p>
       </div>
       <nav class="footer__links" aria-label="Footer">
         {content.footer.links.map((l) => <a href={l.href}>{l.label}</a>)}

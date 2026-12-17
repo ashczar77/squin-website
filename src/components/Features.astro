@@ -1,10 +1,12 @@
 ---
 /**
- * Every feature of the app, one card each: an icon, a name, one sentence. A plain grid, no film; the headline opens
- * large and settles like the others (src/lib/grow.ts).
+ * Every feature of the app, one tile each: an icon, a name, one sentence. The first tile is wider on purpose and
+ * carries the plate photo. The headline starts large and settles like the others (.settle in global.css).
  */
 import { content } from '../content';
+import { Image } from 'astro:assets';
 import Words from './Words.astro';
+import plate from '../assets/food/salmon-bowl.jpg';
 const t = content.features;
 // Line icons, one per feature (24-unit square, drawn in the current colour).
 const icons: Record<string, string> = {
@@ -28,12 +30,13 @@ const icons: Record<string, string> = {
 ---
 <section class="features" id="features" aria-labelledby="features-title">
   <div class="wrap">
-    <h2 class="headline features__title" id="features-title" data-open>{t.title.map((line, i) => (
+    <h2 class="headline settle features__title" id="features-title">{t.title.map((line, i) => (
       <span class:list={{ soft: i > 0 }}><Words text={line.replace(/[,.]$/, '')} /><i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
     ))}</h2>
     <ul class="features__grid">
       {t.items.map((f) => (
-        <li class="feature">
+        <li class:list={['feature', { 'feature--wide': f.wide }]}>
+          {f.wide && <Image src={plate} alt="" widths={[320, 480]} sizes="240px" class="feature__photo" />}
           <span class="feature__top">
             <span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[f.icon]} /></span>
             {f.badge && <span class={f.badge === 'Pro' ? 'pro' : 'feature__badge'}>{f.badge}</span>}
@@ -48,14 +51,12 @@ const icons: Record<string, string> = {
 
 <style>
   .features {
-    padding: clamp(40px, 4vw, 64px) 0 clamp(40px, 4vw, 64px);
+    padding: clamp(72px, 9vw, 128px) 0;
     background: var(--bg);
   }
 
-  /* The same headline as every chapter: its resting size matches theirs; it opens larger (src/lib/grow.ts). */
   .features__title {
-    --rest: clamp(2.8rem, 6.4vw, 5.6rem);
-    font-size: var(--rest);
+    --rest: clamp(2.6rem, 5.6vw, 4.8rem);
   }
 
   .features__grid {
@@ -74,6 +75,29 @@ const icons: Record<string, string> = {
     border-radius: 22px;
     background: var(--card);
     border: 1px solid var(--line);
+  }
+
+  /* The wide tile: two columns, the plate photo on its right. */
+  .feature--wide {
+    grid-column: span 2;
+    position: relative;
+    padding-right: calc(clamp(18px, 1.8vw, 24px) + 42%);
+    overflow: hidden;
+    background: var(--wash);
+  }
+
+  .feature--wide :global(.feature__photo) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .feature--wide .feature__title {
+    font-family: var(--font-display);
+    font-size: 26px;
   }
 
   .feature__top {
@@ -139,6 +163,10 @@ const icons: Record<string, string> = {
   @media (max-width: 520px) {
     .features__grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feature--wide {
+      grid-column: auto;
     }
   }
 </style>

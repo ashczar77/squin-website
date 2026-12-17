@@ -1,0 +1,291 @@
+---
+/**
+ * The plan: the choices it starts from, and a week that makes room for a big day. The week is worked out in
+ * content.ts by the app's own rule (PLAN_SPEC section 5), so the bars, the labels and the total always agree.
+ * As it scrolls in, every day starts at the usual day and moves to its planned target.
+ */
+import { content } from '../content';
+import Words from './Words.astro';
+const t = content.plan;
+const w = t.week;
+const max = Math.max(...w.days.map((d) => d.kcal));
+const fmt = (k: number) => k.toLocaleString('en-US');
+---
+<section class="section plan" id="plan" aria-labelledby="plan-title">
+  <div class="wrap plan__grid">
+    <div class="plan__copy">
+      <p class="eyebrow plan__eyebrow">{t.eyebrow}</p>
+      <h2 class="headline settle plan__title" id="plan-title">{t.title}</h2>
+      <p class="section__lede plan__lede"><Words text={t.lede} /></p>
+      <dl class="plan__choices">
+        {t.choices.map((c) => (
+          <div class="plan__row">
+            <dt>{c.label}</dt>
+            <dd>
+              {c.options.map((o) => <span class:list={['chip', { 'chip--on': o === c.on }]}>{o}</span>)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="plan__sources">{t.sources}</p>
+    </div>
+
+    <figure class="plan__week" aria-label={`${t.weekLabel}: ${fmt(w.total)} kcal, ${t.onPlan.toLowerCase()}. ${t.bigDay}, plus ${fmt(w.extra)}; the other six days give ${w.give} each.`}>
+      <div class="plan__head" aria-hidden="true">
+        <span class="plan__total"><small>{t.weekLabel}</small>{fmt(w.total)} kcal</span>
+        <span class="plan__status">{t.onPlan}</span>
+      </div>
+      <div class="plan__chart" aria-hidden="true">
+        {w.days.map((d) => (
+          <div class:list={['bar', { 'bar--big': d.big }]} style={`--h: ${d.kcal / max}; --from: ${w.base / d.kcal}`}>
+            <span class="bar__kcal">{fmt(d.kcal)}</span>
+            <span class="bar__fill"></span>
+            <span class="bar__day">{d.day}</span>
+          </div>
+        ))}
+        <span class="plan__note"><b>{t.bigDay}</b> +{fmt(w.extra)} {t.usualNote} {fmt(w.base)}. The other six days give {w.give} each.</span>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* A dark band in both themes: the plan is the page's still centre. */
+  .plan {
+    --p-bg: #14241b;
+    --p-card: #1c2f24;
+    --p-ink: #f3f7f4;
+    --p-ink-2: #c3d1c8;
+    --p-ink-3: #a9bcb0;
+    --p-line: #3a4f42;
+    --p-accent: #8fd9a3;
+    --p-plum: #b68bd3;
+    background: var(--p-bg);
+    color: var(--p-ink);
+  }
+
+  :global([data-theme='dark']) .plan {
+    --p-bg: #18221c;
+    --p-card: #213128;
+  }
+
+  .plan__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(36px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .plan__eyebrow {
+    color: var(--p-accent);
+  }
+
+  .plan__title {
+    --rest: clamp(2.6rem, 5.6vw, 4.8rem);
+    margin-top: 16px;
+  }
+
+  .plan__lede {
+    color: var(--p-ink-2);
+  }
+
+  .plan__choices {
+    display: grid;
+    gap: 14px;
+    margin: 30px 0 0;
+  }
+
+  .plan__row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .plan__row dt {
+    padding-top: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--p-ink-3);
+  }
+
+  .plan__row dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--p-line);
+    font-size: 14px;
+  }
+
+  .chip--on {
+    border-color: var(--p-accent);
+    background: var(--p-accent);
+    color: #0e1411;
+    font-weight: 700;
+  }
+
+  .plan__sources {
+    margin: 22px 0 0;
+    font-size: 13px;
+    color: var(--p-ink-3);
+  }
+
+  .plan__week {
+    margin: 0;
+    padding: clamp(22px, 3vw, 38px);
+    border-radius: 28px;
+    background: var(--p-card);
+  }
+
+  .plan__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .plan__total {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .plan__total small {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--p-ink-3);
+  }
+
+  .plan__status {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--p-accent);
+    color: #0e1411;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .plan__chart {
+    --tall: clamp(260px, 32vw, 400px);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(8px, 1.4vw, 20px);
+    align-items: end;
+    height: calc(var(--tall) + 56px);
+    margin-top: 26px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--p-line);
+  }
+
+
+  .bar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar__kcal {
+    font-size: clamp(11px, 1.1vw, 13px);
+    font-weight: 700;
+  }
+
+  .bar__fill {
+    width: 100%;
+    height: calc(var(--tall) * var(--h));
+    border-radius: 12px 12px 4px 4px;
+    background: #2b7a4b;
+    transform-origin: bottom;
+  }
+
+  .bar--big .bar__fill {
+    background: var(--p-plum);
+  }
+
+  .bar--big .bar__kcal,
+  .bar--big .bar__day {
+    color: #e2c9f3;
+    font-weight: 700;
+  }
+
+  .bar__day {
+    position: absolute;
+    bottom: -26px;
+    font-size: 13px;
+    color: var(--p-ink-3);
+  }
+
+  /* Every day starts at the usual day, then moves to its target: the big day up, the others down. */
+  @keyframes to-plan {
+    from {
+      transform: scaleY(var(--from));
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .bar__fill {
+        animation: to-plan linear both;
+        animation-timeline: view();
+        animation-range: entry 40% cover 60%;
+      }
+    }
+  }
+
+  .plan__note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 62%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--p-ink);
+    color: #14241b;
+    font-size: 14px;
+    line-height: 1.4;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .plan__note b {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .plan__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .plan__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .plan__row dt {
+      padding-top: 0;
+    }
+
+    .plan__note {
+      max-width: 70%;
+      font-size: 13px;
+    }
+  }
+</style>

@@ -12,7 +12,7 @@ const t = content.get;
 <section class="get" id="get" aria-labelledby="get-title">
   <div class="wrap get__inner">
     <span class="get__mark" aria-hidden="true"><Leaf class="get__leaf" /></span>
-    <h2 class="headline get__title" id="get-title" data-grow>{t.title.map((line, i) => (
+    <h2 class="headline settle get__title" id="get-title">{t.title.map((line, i) => (
       <span class:list={{ soft: i > 0 }}><Words text={line.replace(/[,.]$/, '')} /><i class="punct">{line.match(/[,.]$/)?.[0]}</i></span>
     ))}</h2>
     <p class="get__text">{t.text}</p>
@@ -66,11 +66,9 @@ const t = content.get;
     height: 38px;
   }
 
-  /* The same headline as every chapter: its resting size matches theirs; it opens larger (src/lib/grow.ts). */
   .get__title {
-    --rest: clamp(2.8rem, 6.4vw, 5.6rem);
+    --rest: clamp(2.6rem, 5.6vw, 4.8rem);
     margin-top: clamp(20px, 2vw, 28px);
-    font-size: var(--rest);
   }
 
   .get__text {

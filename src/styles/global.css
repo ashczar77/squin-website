@@ -1,5 +1,5 @@
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource-variable/outfit/wght.css';
 
 @font-face {
   font-family: 'Outfit Wordmark';
@@ -8,13 +8,6 @@
   src: url('../fonts/outfit-900-wordmark.woff2') format('woff2');
 }
 
-@font-face {
-  font-family: 'Jakarta Outline Digits';
-  font-weight: 800;
-  font-display: swap;
-  src: url('../fonts/jakarta-800-digits-outline.woff2') format('woff2');
-  unicode-range: U+0030-0039;
-}
 
 /* Colours: the app's own (docs/DESIGN_SYSTEM.md §1b), light and dark. The page follows the visitor's
    system setting until they choose with the switch in the header. */
@@ -40,25 +33,16 @@
   --produce: #3e7554;
   --shadow: 0 1px 2px rgba(20, 38, 28, 0.06), 0 12px 40px -12px rgba(20, 38, 28, 0.18);
   --glow: rgba(110, 143, 102, 0.28);
-  /* The phone screen while a card is lifted out: light softens and fades, dark dims. Same functions, so they animate. */
-  --film-dim-off: opacity(1) blur(0px) saturate(1) brightness(1);
-  --film-dim-on: opacity(0.62) blur(1.4px) saturate(0.75) brightness(1.04);
-  --touch-core: rgba(110, 143, 102, 0.42);
-  --touch-ring: rgba(110, 143, 102, 0.7);
 
   --font: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   /* Type system, the same on every page: two faces, each with one job.
      --font (the app's own sans) sets everything: body, UI, and the heavy first line of a headline.
-     --font-display (a serif italic) is the accent only: the second line of a headline, and story headings. */
+     --font-display (Outfit, the wordmark's family) sets the big headings. */
   /* The wordmark's own colours (the app's wordmark widget), light theme; and where its i-dot copy is cut. */
   --brand-ink: #14241b;
   --brand-green: #2b7a4b;
   --tittle-cut: 0.795em; /* Outfit: descent 0.26em + the 0.535em cut above the baseline */
-  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  /* For outlined numbers: the same sans at 800, digits only. The published files build some digits from
-     overlapping shapes (the 3's diagonal runs into its bowl), and an outline shows every crossing. This copy has
-     the overlaps merged into one edge (made with fontTools from the variable font: set to 800, then removeOverlaps; OFL). */
-  --font-outline: 'Jakarta Outline Digits', var(--font);
+  --font-display: 'Outfit Variable', var(--font);
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1200px;
   --radius: 22px;
@@ -89,9 +73,6 @@
   --produce: #8fd9a3;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 60px -20px rgba(0, 0, 0, 0.7);
   --glow: rgba(143, 217, 163, 0.22);
-  --film-dim-on: opacity(1) blur(1.4px) saturate(0.85) brightness(0.72);
-  --touch-core: rgba(255, 255, 255, 0.42);
-  --touch-ring: rgba(255, 255, 255, 0.55);
 }
 
 *,
@@ -438,69 +419,16 @@ button {
   box-shadow: 0 0 0 4px var(--glow);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Headlines ---------- */
 
-.hero {
-  position: relative;
-  overflow-x: clip;
-  padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 110px);
-}
-
-/* On wide screens the hero fills the first screen exactly (below the header), its words and phone centred in it:
-   no empty band above or below. */
-@media (min-width: 921px) {
-  .hero {
-    display: flex;
-    align-items: center;
-    /* The page starts below the header (73px), so the first screen is the view less that. */
-    min-height: calc(100svh - 73px);
-    padding: 20px 0 36px;
-  }
-}
-
-.hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  align-items: center;
-  gap: clamp(32px, 4vw, 56px);
-}
-
-.hero__copy {
-  display: grid;
-  gap: 28px;
-}
-
-.hero__title {
-  /* As large as the chapters' headlines, while the longest line ("Every ingredient,", about 7.7em) still fits the
-     column. */
-  font-size: clamp(2.5rem, 6.2vw, 5.55rem);
-}
-
-/* A headline that opens large and settles as its section comes in (src/lib/grow.ts): its size runs from the opening
-   size (--big, worked out from the page) down to its resting size (--rest, set by its section). */
-/* Opened like a chapter (src/lib/opening.ts): one line each, so the opening size can be fitted to the page. */
-[data-open] {
-  white-space: nowrap;
-}
-
-/* On a phone a long line may wrap; it then opens no larger than the page allows. */
-@media (max-width: 600px) {
-  [data-open] {
-    white-space: normal;
-  }
-}
-
-.js:not(.reduced-motion) [data-grow] {
-  font-size: calc(var(--rest) + (var(--big, var(--rest)) - var(--rest)) * var(--intro, 0));
-  white-space: nowrap;
-}
-
-/* A headline: a heavy sans line over a serif-italic accent line in the brand green. Used by every big heading. */
+/* Every big heading: Outfit, heavy and tight. A second line (.soft) is the same face in the accent colour. */
 .headline {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: -0.05em;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .headline > span {
@@ -508,175 +436,149 @@ button {
 }
 
 .headline .soft {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.14em;
-  line-height: 0.88;
-  letter-spacing: -0.02em;
   color: var(--accent);
 }
 
-/* Tight tracking leaves the sans comma looking detached; pull it in. The serif's own spacing is right as is. */
 .headline .punct {
-  margin-left: -0.04em;
   font-style: normal;
 }
 
-.headline .soft .punct {
-  margin-left: 0;
-  font-style: italic;
+/* A headline that starts extra large and settles into place as its section scrolls in. Pure CSS (scroll-driven
+   animation); browsers without it, and visitors who prefer reduced motion, see it at rest. */
+@keyframes settle {
+  from {
+    font-size: calc(var(--rest) * 1.45);
+  }
+  to {
+    font-size: var(--rest);
+  }
 }
 
-.hero__lede {
-  margin: 0;
-  max-width: 30em;
-  font-size: clamp(17px, 1.55vw, 21px);
-  color: var(--ink-2);
+.settle {
+  font-size: var(--rest);
 }
 
-.hero__actions {
-  display: grid;
-  gap: 16px;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
 }
 
-.hero__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
+/* Something that rises into place as it scrolls in (same rules as .settle). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.hero__halo {
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 30%;
+    }
+  }
+}
+
+/* A label pinned to a photo: a dot on the food, a white pill beside it. `--x` and `--y` place the dot. */
+.pin {
   position: absolute;
-  inset: 6% 4%;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translate(var(--tx, -7px), -50%);
+  white-space: nowrap;
+}
+
+/* On the right half of a photo the label opens to the left of its dot, so it never runs off the edge. */
+.pin--flip {
+  --tx: calc(-100% + 7px);
+  flex-direction: row-reverse;
+}
+
+.pin__dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--glow), transparent 72%);
-  filter: blur(10px);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
 }
 
-@media (max-width: 920px) {
-  .hero__grid {
-    grid-template-columns: 1fr;
+.pin__label {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #14241b;
+  font-size: 15px;
+  line-height: 1.2;
+  box-shadow: 0 6px 20px rgba(20, 36, 27, 0.18);
+}
+
+.pin__label small {
+  margin-left: 4px;
+  font-size: inherit;
+  color: #4f6357;
+}
+
+@media (max-width: 600px) {
+  .pin {
+    gap: 6px;
   }
 
-  .hero__copy {
-    max-width: none;
+  .pin__dot {
+    width: 11px;
+    height: 11px;
   }
 
-  .hero__stage {
-    min-height: 0;
-    padding: 12px 0;
-  }
-}
-
-/* The phone, turned slightly towards the text, as if held at an angle. */
-.hero__device {
-  position: relative;
-  z-index: 2;
-  transform: perspective(1600px) rotateY(-14deg) rotateX(5deg) rotateZ(1.5deg);
-  transform-origin: 50% 50%;
-}
-
-@media (max-width: 920px) {
-  .hero__device {
-    transform: perspective(1400px) rotateY(-8deg) rotateX(4deg) rotateZ(1deg);
-  }
-}
-
-/* The floating 3D ingredients: one layer over the phone's surroundings. It fades in once loaded. */
-.hero__ingredients {
-  position: absolute;
-  z-index: 3;
-  inset: -10% -20%;
-  width: 140%;
-  height: 120%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s var(--ease);
-}
-
-.hero__ingredients.is-ready {
-  opacity: 1;
-}
-
-/* On narrower screens there is no room beside the phone: the ingredients sit behind it and peek out. */
-@media (max-width: 920px) {
-  .hero__ingredients {
-    z-index: 1;
-    inset: -6% -8%;
-    width: 116%;
-    height: 112%;
+  .pin__label {
+    padding: 6px 10px;
+    font-size: 13px;
   }
 }
 
-/* Cards that lift out of the phone: the layer sits over the whole stage, above the tilted device. */
-.pop-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.pop-ghost {
-  position: absolute;
-  transform-style: preserve-3d;
-}
-
-/* The result screen's reset (.rs * { margin: 0 }), carried with a lifted card so nothing inside re-flows. */
-:where(.pop-holder *) {
-  margin: 0;
-}
-
-.pop-holder {
-  position: absolute;
-  left: 0;
-  top: 0;
-  container-type: inline-size;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-/* Floating labels beside the phone, following the film. */
-.hero__tag {
-  position: absolute;
-  z-index: 3;
-  display: grid;
-  gap: 2px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.25;
-  opacity: 0;
-}
-
-.hero__tag small {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-/* Each label tucks just over the phone's edge, never over its screen. */
-.hero__tag--a {
-  right: calc(50% + clamp(125px, 11vw, 148px) - 4px);
-  top: 20%;
-  text-align: right;
-}
-
-.hero__tag--b {
-  left: calc(50% + clamp(125px, 11vw, 148px) - 4px);
-  bottom: 22%;
-}
-
-@media (max-width: 1100px) {
-  .hero__tag {
-    display: none;
+/* Labels appear one after another, once, when the page opens or the photo scrolls in. */
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--tx, -7px), -50%) scale(0.9);
   }
+  to {
+    opacity: 1;
+    transform: translate(var(--tx, -7px), -50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pins .pin {
+    animation: pin-in 0.5s var(--ease) both;
+    animation-delay: calc(0.35s + var(--i, 0) * 0.15s);
+  }
+}
+
+/* A section's eyebrow, title and lede, shared by every section. */
+.section {
+  padding: clamp(72px, 9vw, 128px) 0;
+}
+
+.section__lede {
+  margin: 22px 0 0;
+  max-width: 34em;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.55;
+  color: var(--ink-2);
 }
 
 /* ---------- Footer ---------- */
@@ -704,6 +606,11 @@ button {
 
 .footer__brand p {
   margin: 0;
+}
+
+.footer__quiet {
+  font-size: 14px;
+  color: var(--ink-3);
 }
 
 .footer__links {
@@ -743,35 +650,11 @@ button {
   color: var(--ink);
 }
 
-/* Anything that animates in starts hidden only when the scripts can show it. */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .js [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
 
   body {
     transition: none;
   }
-}
-
-/* Smooth scrolling (Lenis, src/lib/scroll.ts). */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
 }
 
 /* The Pro mark: a small amber pill, wherever a Pro feature is named. */
