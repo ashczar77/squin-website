@@ -11,7 +11,7 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description = content.seo.description, noindex = false } = Astro.props;
-const fullTitle = title ? `${title} — ${brand.name}` : content.seo.title;
+const fullTitle = title ? `${title} | ${brand.name}` : content.seo.title;
 const site = Astro.site ?? new URL(brand.url);
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), site).href;
 const image = new URL('/media/mark.png', site).href;

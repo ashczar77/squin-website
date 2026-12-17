@@ -13,7 +13,7 @@ type KitchenChoice = { label: string; on?: boolean; ready?: boolean; missing?: s
 
 export const content = {
   seo: {
-    title: `${n} — ${brand.tagline.replace(/\.$/, '')}`,
+    title: `${n} | ${brand.tagline.replace(/\.$/, '')}`,
     description: `${n} shows you what is in your food, in plain language. Snap a plate, scan a barcode or cook from your fridge. Coming soon to iPhone and Android.`,
   },
   nav: [
