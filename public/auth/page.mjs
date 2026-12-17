@@ -29,15 +29,15 @@ element('browser').addEventListener('click', async () => {
     element('actions').hidden = true;
     if (link.type === 'recovery') {
       element('password-form').hidden = false;
-      message('Choose a new password for your EvenPlate account.');
+      message('Choose a new password for your Squin account.');
       element('password').focus();
     } else {
-      message('Your email is confirmed. Open EvenPlate and sign in on your phone.');
+      message('Your email is confirmed. Open Squin and sign in on your phone.');
       await auth.logout(token);
       token = null;
     }
   } catch (_) {
-    message('This link could not be verified. If you already confirmed it, try signing in. Otherwise, request a new email from EvenPlate.');
+    message('This link could not be verified. If you already confirmed it, try signing in. Otherwise, request a new email from Squin.');
   } finally { busy = false; }
 });
 element('password-form').addEventListener('submit', async event => {
@@ -53,7 +53,7 @@ element('password-form').addEventListener('submit', async event => {
     await auth.update(password, token);
     element('password-form').reset();
     element('password-form').hidden = true;
-    message('Your password is saved. Open EvenPlate and sign in with your new password.');
+    message('Your password is saved. Open Squin and sign in with your new password.');
     await auth.logout(token);
     token = null;
   } catch (error) {

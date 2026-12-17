@@ -13,7 +13,7 @@ const names = [...new Set([current, 'EvenPlate', 'Even Plate', 'Squin'])];
 // those are allowed wherever they appear.
 const allowed = [brandFile.match(/url:\s*'https?:\/\/([^'/]+)/)[1], brandFile.match(/supportEmail:\s*'([^']+)'/)[1]];
 const clean = (text) => allowed.reduce((t, a) => t.split(a).join(''), text);
-const exempt = ['src/brand.ts', 'public/CNAME', 'dist/CNAME', 'src/content/legal', 'public/auth', 'dist/auth', 'dist/privacy', 'dist/terms', 'dist/support', 'public/media'];
+const exempt = ['src/brand.ts', 'public/CNAME', 'dist/CNAME', 'privacy', 'terms', 'support', 'public/auth', 'dist/auth', 'dist/privacy', 'dist/terms', 'dist/support', 'public/media'];
 const scan = ['src', 'public'];
 
 const problems = [];

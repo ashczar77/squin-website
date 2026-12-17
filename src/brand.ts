@@ -4,7 +4,7 @@
  * change it here and rebuild. `scripts/check-brand.mjs` fails the build if the name is typed anywhere else.
  *
  * The legal pages are the one exception: their text mirrors the in-app documents word for word, so it
- * changes when the app's own documents change (src/content/legal/).
+ * changes when the app's own documents change (privacy/, terms/ and support/ at the project root).
  */
 export const brand = {
   name: 'Squin',
@@ -14,9 +14,9 @@ export const brand = {
   tagline: 'Every ingredient, made clear. Every meal, made simple.',
   /** One plain sentence: search results, link previews, the footer. */
   description: 'A nutrition app that shows you what is in your food, in plain language.',
-  /** The live address. Moves to the new domain when it is registered. */
-  url: 'https://evenplateapp.xyz',
-  supportEmail: 'evenplatesupport@gmail.com',
+  /** The live address. */
+  url: 'https://squinapp.com',
+  supportEmail: 'support@squinapp.com',
   /** Store listings. While these are null the badges read "Coming soon" and are not links. */
   stores: {
     ios: null as string | null,

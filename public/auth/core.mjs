@@ -10,7 +10,7 @@ export function readLink(search) {
     if (url.origin === endpoint && url.pathname === '/auth/v1/verify' &&
         ['email', 'signup', 'recovery'].includes(url.searchParams.get('type')) &&
         (type === 'recovery') === (url.searchParams.get('type') === 'recovery') &&
-        url.searchParams.get('redirect_to') === 'evenplate://auth-callback' &&
+        url.searchParams.get('redirect_to') === 'squin://auth-callback' &&
         !url.username && !url.password) native = url.href;
   } catch (_) { /* Browser flow can still work without a native link. */ }
   return {type, hash, native};

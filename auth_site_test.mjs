@@ -11,7 +11,7 @@ test('native redirect cannot point to an attacker or another callback', () => {
   const link = native => readLink('?type=recovery&token_hash='+hash+'&confirmation_url='+encodeURIComponent(native));
   assert.equal(link('https://attacker.example/auth/v1/verify').native, null);
   assert.equal(link(endpoint+'/auth/v1/verify?type=recovery&redirect_to=https://attacker.example').native, null);
-  const valid = endpoint+'/auth/v1/verify?type=recovery&token='+hash+'&redirect_to=evenplate%3A%2F%2Fauth-callback';
+  const valid = endpoint+'/auth/v1/verify?type=recovery&token='+hash+'&redirect_to=squin%3A%2F%2Fauth-callback';
   assert.equal(link(valid).native, valid);
 });
 test('loading and parsing do not consume a token', () => {
