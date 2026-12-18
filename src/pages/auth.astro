@@ -40,7 +40,7 @@ import { appLink } from '../lib/auth-core.mjs';
 </Base>
 
 <script>
-  import { readLink, isPhone, passwordError, usedLink, createAuth, appLink } from '../lib/auth-core.mjs';
+  import { readLink, isPhone, passwordError, usedLink, explain, createAuth, appLink } from '../lib/auth-core.mjs';
   import { publicKey } from '../lib/auth-config.mjs';
   import { brand } from '../brand';
 
@@ -91,13 +91,14 @@ import { appLink } from '../lib/auth-core.mjs';
         show('Email verified', `You are all set. Sign in to ${n} on your phone.`);
       }
     } catch (error) {
-      if (usedLink((error as { code?: string }).code)) {
+      const code = (error as { code?: string }).code;
+      if (usedLink(code)) {
         verifyButton.hidden = true;
-        show('This link has expired or was already used', `If you have verified your email, just sign in to ${n}. If not, ask ${n} for a new email.`, { open: true });
+        show('This link has expired or was already used', explain('verify', code, n), { open: true });
       } else {
         verifyButton.disabled = false;
         verifyButton.textContent = 'Try again';
-        show('That did not work', 'Check your connection and try again.');
+        show('That did not work', explain('verify', code, n));
       }
     } finally {
       busy = false;
@@ -123,11 +124,13 @@ import { appLink } from '../lib/auth-core.mjs';
           token = data.access_token ?? null;
           if (!token) throw new Error('No session');
         } catch (error) {
-          form.hidden = true;
-          if (usedLink((error as { code?: string }).code)) {
-            show('This link has expired or was already used', `If you changed your password, sign in to ${n} with the new one. If not, ask ${n} for a new reset email.`, { open: true });
+          const code = (error as { code?: string }).code;
+          if (usedLink(code)) {
+            form.hidden = true;
+            show('This link has expired or was already used', explain('reset', code, n), { open: true });
           } else {
-            show('That did not work', 'Check your connection, then open the link from your email again.');
+            // Nothing was spent: the form stays, so the person can try again.
+            el('message').textContent = explain('reset', code, n);
           }
           return;
         }
@@ -135,9 +138,7 @@ import { appLink } from '../lib/auth-core.mjs';
       try {
         await auth.update(password, token);
       } catch (error) {
-        el('message').textContent = (error as { code?: string }).code === 'same_password'
-          ? 'Choose a password different from your current one.'
-          : 'Your password was not saved. Check your connection and try again.';
+        el('message').textContent = explain('reset', (error as { code?: string }).code, n);
         return;
       }
       form.reset();

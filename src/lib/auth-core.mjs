@@ -23,14 +23,57 @@ export function passwordError(password, confirmation) {
 /** A spent or old link: the server says otp_expired for both, so the words cover both. */
 export const usedLink = (code) => code === 'otp_expired' || code === 'otp_disabled';
 
+/**
+ * What went wrong, in words for the action the person took. `name` is the app's name. Each known fault has its
+ * own message; anything else gets the catch-all, which never blames the connection.
+ */
+export function explain(action, code, name) {
+  if (usedLink(code)) {
+    return action === 'reset'
+      ? `This link has expired or was already used. If you changed your password, sign in to ${name} with the new one. If not, ask ${name} for a new reset email.`
+      : `This link has expired or was already used. If you have verified your email, just sign in to ${name}. If not, ask ${name} for a new email.`;
+  }
+  switch (code) {
+    case 'network':
+      return 'We could not reach the server. Check your connection and try again.';
+    case 'timeout':
+      return 'The server took too long to answer. Try again.';
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return 'Too many tries in a short time. Wait a minute, then try again.';
+    case 'same_password':
+      return 'That is your current password. Choose a different one.';
+    case 'weak_password':
+      return 'That password is too easy to guess. Use 10 or more characters, with upper and lowercase letters, a number and a symbol.';
+    case 'session_not_found':
+    case 'session_expired':
+    case 'bad_jwt':
+    case 'reauthentication_needed':
+      return 'This page waited too long. Open the link from your email again.';
+    case 'user_not_found':
+    case 'user_banned':
+      return 'This account is not available. Contact support if you need help.';
+    default:
+      return 'Something went wrong on our side. Try again in a minute, or contact support if it keeps happening.';
+  }
+}
+
 export function createAuth(apiKey, fetcher = fetch) {
   async function request(path, method, body, token) {
-    const response = await fetcher(endpoint + '/auth/v1/' + path, {
-      method, headers: {'Content-Type': 'application/json', apikey: apiKey,
-        ...(token ? {Authorization: 'Bearer ' + token} : {})},
-      body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
-      cache: 'no-store', referrerPolicy: 'no-referrer', credentials: 'omit',
-    });
+    let response;
+    try {
+      response = await fetcher(endpoint + '/auth/v1/' + path, {
+        method, headers: {'Content-Type': 'application/json', apikey: apiKey,
+          ...(token ? {Authorization: 'Bearer ' + token} : {})},
+        body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
+        cache: 'no-store', referrerPolicy: 'no-referrer', credentials: 'omit',
+      });
+    } catch (cause) {
+      // No answer at all: the connection, or the 20-second limit.
+      const error = new Error('No response');
+      error.code = cause && cause.name === 'TimeoutError' ? 'timeout' : 'network';
+      throw error;
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error('Request rejected');

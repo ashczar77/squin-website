@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readLink, passwordError, createAuth, usedLink, isPhone, appLink} from './src/lib/auth-core.mjs';
+import {readLink, passwordError, createAuth, usedLink, isPhone, appLink, explain} from './src/lib/auth-core.mjs';
 const hash = 'a'.repeat(64);
 test('only supported actions and valid hashes are accepted', () => {
   assert.equal(readLink('?type=invite&token_hash='+hash), null);
@@ -46,4 +46,16 @@ test('password strength and confirmation are required', () => {
   assert.ok(passwordError('weak', 'weak'));
   assert.ok(passwordError('FixturePassword9!', 'different'));
   assert.equal(passwordError('FixturePassword9!', 'FixturePassword9!'), null);
+});
+test('each fault has its own words, and the catch-all never blames the connection', () => {
+  assert.match(explain('reset', 'same_password', 'App'), /current password/);
+  assert.match(explain('reset', 'over_request_rate_limit', 'App'), /Wait a minute/);
+  assert.match(explain('reset', 'otp_expired', 'App'), /reset email/);
+  assert.match(explain('verify', 'otp_expired', 'App'), /verified your email/);
+  assert.match(explain('verify', 'network', 'App'), /connection/);
+  assert.doesNotMatch(explain('reset', 'something_new', 'App'), /connection/);
+});
+test('no answer is told apart from a refusal', async () => {
+  const auth = createAuth('public-test-key', async () => { throw new TypeError('Load failed'); });
+  await assert.rejects(auth.verify({hash: 'a'.repeat(40), type: 'email'}), e => e.code === 'network');
 });

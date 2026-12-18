@@ -36,7 +36,7 @@ export const content = {
 
   /** A real scan of the hero photo (src/assets/food/salmon-bowl.jpg). `at` is where the food sits, in % of the photo; `flip` opens the label to the left of its dot. */
   hero: {
-    title: 'Every ingredient, made clear.',
+    title: brand.tagline,
     lede: `Snap your plate. ${n} names each food, estimates the portion, and adds up the calories, protein, carbs and fat.`,
     alt: 'A plate of grilled salmon, brown rice, broccoli and half an avocado, with a lemon wedge',
     foods: [
