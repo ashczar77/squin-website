@@ -2,16 +2,20 @@
 import { content } from '../content';
 import Wordmark from './Wordmark.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
+interface Props { minimal?: boolean }
+const { minimal = false } = Astro.props;
 ---
 <header class="header" data-header>
   <div class="wrap header__inner">
     <Wordmark />
-    <nav class="header__nav" aria-label="Main">
-      {content.nav.map((l) => <a href={l.href}>{l.label}</a>)}
-    </nav>
+    {!minimal && (
+      <nav class="header__nav" aria-label="Main">
+        {content.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+      </nav>
+    )}
     <div class="header__end">
       <ThemeSwitch />
-      <a class="btn btn--primary" href="/#get">{content.cta}</a>
+      {!minimal && <a class="btn btn--primary" href="/#get">{content.cta}</a>}
     </div>
   </div>
 </header>

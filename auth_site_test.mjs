@@ -1,18 +1,22 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readLink, passwordError, createAuth, endpoint} from './public/auth/core.mjs';
+import {readLink, passwordError, createAuth, usedLink, isPhone, appLink} from './src/lib/auth-core.mjs';
 const hash = 'a'.repeat(64);
 test('only supported actions and valid hashes are accepted', () => {
   assert.equal(readLink('?type=invite&token_hash='+hash), null);
   assert.equal(readLink('?type=email&token_hash=short'), null);
   assert.equal(readLink('?type=recovery&token_hash='+hash).type, 'recovery');
 });
-test('native redirect cannot point to an attacker or another callback', () => {
-  const link = native => readLink('?type=recovery&token_hash='+hash+'&confirmation_url='+encodeURIComponent(native));
-  assert.equal(link('https://attacker.example/auth/v1/verify').native, null);
-  assert.equal(link(endpoint+'/auth/v1/verify?type=recovery&redirect_to=https://attacker.example').native, null);
-  const valid = endpoint+'/auth/v1/verify?type=recovery&token='+hash+'&redirect_to=squin%3A%2F%2Fauth-callback';
-  assert.equal(link(valid).native, valid);
+test('the page only opens the app, never hands it a session', () => {
+  assert.equal(appLink('app'), 'app://open');
+  assert.equal(readLink('?type=email&token_hash='+hash+'&confirmation_url=x').native, undefined);
+});
+test('phones and used links are told apart', () => {
+  assert.ok(isPhone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'));
+  assert.ok(isPhone('Mozilla/5.0 (Linux; Android 15; Pixel 9)'));
+  assert.ok(!isPhone('Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0)'));
+  assert.ok(usedLink('otp_expired'));
+  assert.ok(!usedLink('over_request_rate_limit'));
 });
 test('loading and parsing do not consume a token', () => {
   let calls = 0;

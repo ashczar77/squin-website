@@ -1,25 +1,28 @@
+// The account page's logic, kept apart from the page so it can be tested. The email link carries a one-time token
+// in the address's #fragment, which never reaches a server log; the page spends it only when the visitor taps.
 export const endpoint = 'https://dioynjwmaehzpsctlioj.supabase.co';
-export function readLink(search) {
-  const p = new URLSearchParams(search);
+/** Opens the app without signing anyone in: the app signs itself in when it comes back (see the app's auth screen). */
+export const appLink = (scheme) => `${scheme}://open`;
+
+export function readLink(fragment) {
+  const p = new URLSearchParams(fragment);
   const type = p.get('type');
   const hash = p.get('token_hash');
   if (!['email', 'recovery'].includes(type) || !hash || !/^[a-zA-Z0-9_-]{20,256}$/.test(hash)) return null;
-  let native = null;
-  try {
-    const url = new URL(p.get('confirmation_url'));
-    if (url.origin === endpoint && url.pathname === '/auth/v1/verify' &&
-        ['email', 'signup', 'recovery'].includes(url.searchParams.get('type')) &&
-        (type === 'recovery') === (url.searchParams.get('type') === 'recovery') &&
-        url.searchParams.get('redirect_to') === 'squin://auth-callback' &&
-        !url.username && !url.password) native = url.href;
-  } catch (_) { /* Browser flow can still work without a native link. */ }
-  return {type, hash, native};
+  return {type, hash};
 }
+
+export const isPhone = (userAgent) => /iPhone|iPad|iPod|Android/i.test(userAgent);
+
 export function passwordError(password, confirmation) {
   if (password.length < 10 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password))
-    return 'Use 10+ characters, with upper and lowercase, a number, and a symbol.';
+    return 'Use 10 or more characters, with upper and lowercase letters, a number and a symbol.';
   return password === confirmation ? null : 'The passwords do not match.';
 }
+
+/** A spent or old link: the server says otp_expired for both, so the words cover both. */
+export const usedLink = (code) => code === 'otp_expired' || code === 'otp_disabled';
+
 export function createAuth(apiKey, fetcher = fetch) {
   async function request(path, method, body, token) {
     const response = await fetcher(endpoint + '/auth/v1/' + path, {
@@ -28,7 +31,7 @@ export function createAuth(apiKey, fetcher = fetch) {
       body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
       cache: 'no-store', referrerPolicy: 'no-referrer', credentials: 'omit',
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error('Request rejected');
       error.code = data.code || data.error_code;

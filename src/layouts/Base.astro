@@ -9,8 +9,10 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Just the wordmark and the theme switch in the header: for the account page. */
+  minimal?: boolean;
 }
-const { title, description = content.seo.description, noindex = false } = Astro.props;
+const { title, description = content.seo.description, noindex = false, minimal = false } = Astro.props;
 const fullTitle = title ? `${title} | ${brand.name}` : content.seo.title;
 const site = Astro.site ?? new URL(brand.url);
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), site).href;
@@ -62,7 +64,7 @@ const structured = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    <Header minimal={minimal} />
     <main id="main">
       <slot />
     </main>

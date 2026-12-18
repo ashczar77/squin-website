@@ -17,6 +17,8 @@ export const brand = {
   /** The live address. */
   url: 'https://squinapp.com',
   supportEmail: 'support@squinapp.com',
+  /** The app's link scheme: the account page opens the app with it. */
+  appScheme: 'squin',
   /** Store listings. While these are null the badges read "Coming soon" and are not links. */
   stores: {
     ios: null as string | null,

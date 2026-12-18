@@ -49,3 +49,25 @@ const marker = '/*\n';
 if (!headers.includes(marker)) throw new Error('_headers has no /* block');
 writeFileSync(file, headers.replace(marker, `${marker}  Content-Security-Policy: ${policy}\n`));
 console.log(`CSP: ${hashes.size} inline scripts across ${pages.length} pages`);
+
+// GitHub Pages serves no headers, so the account page also carries its own policy in a <meta> tag: only its own
+// scripts, and requests only to the sign-in service.
+const accountPage = join(DIST, 'auth', 'index.html');
+const account = readFileSync(accountPage, 'utf8');
+const accountHashes = [...account.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)]
+  .filter(([, attrs]) => !(attrs && /\ssrc=/.test(attrs)))
+  .map(([, , body]) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+const accountPolicy = [
+  "default-src 'none'",
+  `script-src 'self' ${accountHashes.join(' ')}`,
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data:",
+  `connect-src ${SUPABASE}`,
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+if (!account.includes('<head>')) throw new Error('auth page has no <head>');
+writeFileSync(accountPage, account.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${accountPolicy}"><meta name="referrer" content="no-referrer">`));
+console.log(`CSP: account page policy with ${accountHashes.length} inline scripts`);
+
