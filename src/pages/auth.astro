@@ -29,6 +29,10 @@ import { appLink } from '../lib/auth-core.mjs';
           <button class="account__show" type="button" data-show="confirmation" aria-label="Show password" aria-pressed="false">Show</button>
         </div>
         <p class="account__hint">10 or more characters, with upper and lowercase letters, a number and a symbol.</p>
+        <div id="form-error" class="account__banner" role="alert" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+          <span id="form-error-text"></span>
+        </div>
         <button id="save" class="btn btn--primary account__button" type="submit">Save password</button>
       </form>
 
@@ -55,6 +59,12 @@ import { appLink } from '../lib/auth-core.mjs';
   const saveButton = el('save') as HTMLButtonElement;
   let token: string | null = null;
   let busy = false;
+
+  // A styled banner over the Save button for anything wrong with the form.
+  function formError(text: string | null) {
+    el('form-error').hidden = text == null;
+    el('form-error-text').textContent = text ?? '';
+  }
 
   function show(title: string, message: string, { open = false } = {}) {
     el('title').textContent = title;
@@ -111,9 +121,10 @@ import { appLink } from '../lib/auth-core.mjs';
     const password = (el('password') as HTMLInputElement).value;
     const problem = passwordError(password, (el('confirmation') as HTMLInputElement).value);
     if (problem) {
-      el('message').textContent = problem;
+      formError(problem);
       return;
     }
+    formError(null);
     busy = true;
     saveButton.disabled = true;
     saveButton.textContent = 'Saving...';
@@ -130,7 +141,7 @@ import { appLink } from '../lib/auth-core.mjs';
             show('This link has expired or was already used', explain('reset', code, n), { open: true });
           } else {
             // Nothing was spent: the form stays, so the person can try again.
-            el('message').textContent = explain('reset', code, n);
+            formError(explain('reset', code, n));
           }
           return;
         }
@@ -138,7 +149,7 @@ import { appLink } from '../lib/auth-core.mjs';
       try {
         await auth.update(password, token);
       } catch (error) {
-        el('message').textContent = explain('reset', (error as { code?: string }).code, n);
+        formError(explain('reset', (error as { code?: string }).code, n));
         return;
       }
       form.reset();
@@ -267,6 +278,35 @@ import { appLink } from '../lib/auth-core.mjs';
   .account__form input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  .account__banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(222, 85, 59, 0.35);
+    background: rgba(222, 85, 59, 0.1);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .account__banner[hidden] {
+    display: none;
+  }
+
+  .account__banner svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    fill: none;
+    stroke: #de553b;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
 
   .account__hint {
