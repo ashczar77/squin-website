@@ -97,7 +97,7 @@ export const content = {
 
   /**
    * Every feature, one tile each. Facts match the app: food search and barcode lookup are free and unlimited;
-   * recipes, guided cooking, meal plans, macros in grams and the Coach weekly review are Pro; the rest is in both.
+   * recipes, guided cooking, meal plans and the Coach weekly review are Pro; the rest, macros included, is in both.
    */
   features: {
     title: [`Everything in ${n},`, 'at a glance.'],
@@ -105,7 +105,7 @@ export const content = {
       { icon: 'camera', title: 'Plate scan', text: 'One photo names each food, its portion and its calories. Add or change anything, and the plate updates.', wide: true },
       { icon: 'target', title: 'Your plan', text: 'Daily targets from your goal, your body and your day, kept on plan across the week.' },
       { icon: 'fullness', title: 'Fullness', text: 'How filling a plate is likely to be, and the reasons why.' },
-      { icon: 'micros', title: 'Micronutrients', text: 'Twelve vitamins, minerals and electrolytes, against your own daily needs.' },
+      { icon: 'micros', title: 'Macros and micronutrients', text: 'What each macro is made of, and eleven vitamins and minerals, against your own daily needs.' },
       { icon: 'search', title: 'Food search', text: 'Verified food databases; calories appear as you type.', badge: 'Free' },
       { icon: 'barcode', title: 'Barcode scanner', text: 'Scan a package to bring up its nutrition label.', badge: 'Free' },
       { icon: 'today', title: 'Daily log', text: 'Every meal adds to one clear view of your day.' },
@@ -114,7 +114,7 @@ export const content = {
       { icon: 'timer', title: 'Guided cooking', text: 'Clear steps with built-in timers.', badge: 'Pro' },
       { icon: 'calendar', title: 'Meal plans', text: 'A day or a whole week of meals, with a shopping list.', badge: 'Pro' },
       { icon: 'pulse', title: 'Check-ins', text: 'Say how long a meal kept you full, and see which plates last.' },
-      { icon: 'chart', title: 'Insights', text: 'Thirty days of patterns, measured against your own targets.' },
+      { icon: 'chart', title: 'Insights', text: 'Your day, week, month or year, measured against your own targets.' },
       { icon: 'coach', title: 'Coach', text: 'Short notes through the day, from what you ate and how it went.' },
       { icon: 'shield', title: 'Food rules', text: 'Diet, allergies and eating window, set once and respected everywhere.' },
     ],
@@ -124,7 +124,7 @@ export const content = {
   pricing: {
     eyebrow: 'Free and Pro',
     title: "What's in it, per week.",
-    lede: `${n} is free to use, with food search and barcodes unlimited. Pro adds more scans, protein, carbs and fat in grams, recipes from your kitchen and plans for your week.`,
+    lede: `${n} is free to use, with food search and barcodes unlimited, and every macro, vitamin and mineral free forever. Pro adds more scans, recipes from your kitchen, plans for your week and the Coach weekly review.`,
     label: `${n} Facts`,
     serving: 'one week',
     servingNote: 'refills every week',
@@ -134,8 +134,8 @@ export const content = {
       ['Kitchen scans', 'up to 4 photos each on Pro', '1', '7'],
       ['AI generations', 'recipes, meal plans, plate re-checks', '0', '40'],
       ['Food search and barcodes', '', 'Unlimited', 'Unlimited'],
-      ['Calories, fullness, micronutrients', 'every plate', 'Yes', 'Yes'],
-      ['Protein, carbs and fat', 'in grams, every plate and day', 'No', 'Yes'],
+      ['Calories, macros and fullness', 'every plate and day', 'Yes', 'Yes'],
+      ['Vitamins and minerals', 'every plate and day', 'Yes', 'Yes'],
       ['Coach weekly review', '', 'No', 'Yes'],
     ],
     price: { label: 'Price', free: '$0', pro: '$9.99', proNote: 'a month, or $59.99 a year' },
