@@ -59,3 +59,9 @@ test('no answer is told apart from a refusal', async () => {
   const auth = createAuth('public-test-key', async () => { throw new TypeError('Load failed'); });
   await assert.rejects(auth.verify({hash: 'a'.repeat(40), type: 'email'}), e => e.code === 'network');
 });
+test('a used link is read from the real Supabase error shape', async () => {
+  // What /verify answered for the second tap on December 19: the status as a
+  // number in `code`, the reason in `error_code`.
+  const auth = createAuth('public-test-key', async () => ({ok:false,json:async()=>({code:403,error_code:'otp_expired',msg:'Email link is invalid or has expired'})}));
+  await assert.rejects(auth.verify({hash: 'a'.repeat(40), type: 'email'}), e => e.code === 'otp_expired' && usedLink(e.code));
+});

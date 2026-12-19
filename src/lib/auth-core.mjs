@@ -77,7 +77,11 @@ export function createAuth(apiKey, fetcher = fetch) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error('Request rejected');
-      error.code = data.code || data.error_code;
+      // Supabase sends the HTTP status as a number in `code` and the
+      // reason in `error_code` (for example {code: 403, error_code:
+      // "otp_expired"}): the reason decides the message (December 19: the
+      // number won, so a used link read "Something went wrong").
+      error.code = data.error_code || (typeof data.code === 'string' ? data.code : undefined);
       throw error;
     }
     return data;
